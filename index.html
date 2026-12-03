@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>كوتشينة الدوك - Kotcheena Duke</title>
+<link rel="manifest" href="34-manifest.json">
+<link rel="icon" href="33-icon.svg">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#071f17;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden;user-select:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative;background:radial-gradient(ellipse at top,#0f5a43,#08261c 70%)}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.35)}
+.top .av{width:42px;height:42px;border-radius:50%;background:#123;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid #f4c542;flex:none}
+.top .nm{flex:1;min-width:0}.top .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .nm small{opacity:.8;font-size:12px}
+.chip{background:rgba(255,255,255,.12);border-radius:14px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.bar{height:6px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f4c542,#ff8a3d)}
+.scroll{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.h1{font-size:26px;font-weight:800;text-align:center;margin:6px 0 2px;color:#f4c542;text-shadow:0 2px 8px #000}
+.sub{text-align:center;opacity:.8;font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 8px;text-align:center;font-weight:700;cursor:pointer}
+.tile .ic{font-size:32px;display:block;margin-bottom:4px}.tile small{display:block;font-weight:400;opacity:.75;font-size:11px;margin-top:2px}
+.tile:active,.btn:active{transform:scale(.97)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;background:#f4c542;color:#2a1b00;margin:8px 0;cursor:pointer;font-family:inherit}
+.btn.sec{background:rgba(255,255,255,.14);color:#fff}.btn.red{background:#c0392b;color:#fff}.btn.sm{display:inline-block;width:auto;padding:7px 14px;font-size:14px;margin:2px}
+.btn[disabled]{opacity:.45}
+.nav{display:flex;background:rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+.nav div{flex:1;text-align:center;padding:8px 0;font-size:11px;opacity:.7;cursor:pointer}.nav div.on{opacity:1;color:#f4c542}.nav span{display:block;font-size:22px}
+.card{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin:8px 0}
+.row{display:flex;align-items:center;gap:8px}.row>.g{flex:1}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #fff4;background:#0006;color:#fff;font-size:16px;font-family:inherit}
+label{font-size:13px;opacity:.85;display:block;margin:8px 0 3px}
+.tag{display:inline-block;background:#f4c542;color:#2a1b00;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700}
+/* table */
+.game{flex:1;display:flex;flex-direction:column;padding:6px;gap:4px;min-height:0}
+.opp,.me{display:flex;align-items:center;gap:8px;padding:4px 6px}
+.pl{flex:1;min-width:0}.pl b{font-size:14px}.pl small{display:block;opacity:.8;font-size:11px}
+.turn{outline:3px solid #f4c542;border-radius:12px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{outline-color:#f4c54255}}
+.felt{flex:1;border-radius:22px;margin:2px 0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;padding:10px;border:4px solid #3a2410;box-shadow:inset 0 0 40px #0008;position:relative;min-height:120px}
+.oppHand,.myHand{display:flex;justify-content:center;gap:4px;min-height:96px;align-items:center}
+.pc{width:56px;height:80px;border-radius:8px;background:#fff;color:#111;position:relative;font-weight:800;box-shadow:0 2px 6px #0007;flex:none;transition:transform .15s}
+.pc.red{color:#c0392b}.pc .r{position:absolute;top:3px;left:5px;font-size:16px;line-height:1}.pc .s{position:absolute;bottom:2px;right:5px;font-size:34px;line-height:1}
+.pc.sel{transform:translateY(-14px);box-shadow:0 0 0 3px #f4c542,0 6px 12px #000a}.pc.hl{box-shadow:0 0 0 3px #3ddc84}
+.pc.back{background-size:cover;background-position:center;border:2px solid #fff}
+.pc.small{width:38px;height:54px}.pc.small .r{font-size:12px}.pc.small .s{font-size:22px}
+.myHand .pc{width:64px;height:92px}.myHand .pc .r{font-size:19px}.myHand .pc .s{font-size:40px}
+.cnt{position:absolute;bottom:6px;left:8px;font-size:12px;opacity:.9;background:#0007;border-radius:10px;padding:2px 8px}
+.emo{position:absolute;font-size:44px;animation:fl 2s forwards;pointer-events:none}
+@keyframes fl{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-60px)}}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.on{display:flex}
+.box{background:#0e2f24;border:2px solid #f4c542;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:88vh;overflow:auto}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000d;padding:10px 18px;border-radius:20px;z-index:99;display:none;font-size:14px;max-width:90%;text-align:center}
+.emobar{display:flex;gap:6px;justify-content:center;padding:2px}.emobar span{font-size:22px;background:#fff2;border-radius:10px;padding:2px 8px;cursor:pointer}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.item{background:#fff1;border-radius:12px;padding:8px;text-align:center;font-size:12px}
+.item .pv{height:70px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.item .pc.back{width:46px;height:66px}
+.rank{font-size:12px}.lb td{padding:5px 6px;font-size:14px}table{width:100%;border-collapse:collapse}
+.wheel{font-size:64px;text-align:center;transition:transform 2s cubic-bezier(.1,.7,.2,1)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
+<script src="36-mqtt.min.js"></script>
+<script>/* engine.js - Basra rules engine + AI (works in browser and node) */
+(function (root) {
+  'use strict';
+  var SUITS = ['♣', '♦', '♥', '♠'];
+  var RN = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+  var DEFAULT_RULES = {
+    target: 0, basraPts: 10, jBasraPts: 30, cardsPts: 30, clubsPts: 7, tenD: 3, twoC: 2, acePts: 1,
+    sevenDiamondWild: true, jTakesAll: true, forced: true, deal: 4, turnSeconds: 25
+  };
+  function rname(r) { return RN[r] || String(r); }
+  function mk(r, s) { return { r: r, s: s }; }
+  function newDeck() { var d = []; for (var s = 0; s < 4; s++) for (var r = 1; r <= 13; r++) d.push(mk(r, s)); return d; }
+  function shuffle(a, rnd) { rnd = rnd || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function val(c) { return c.r <= 10 ? c.r : 0; }
+  function isSevenD(c) { return c.r === 7 && c.s === 1; }
+  function cid(c) { return c.s * 13 + c.r - 1; }
+
+  function options(table, card, rules) {
+    var res = [], i;
+    if (!table.length) return res;
+    if ((card.r === 11 && rules.jTakesAll) || (isSevenD(card) && rules.sevenDiamondWild)) {
+      return [table.map(function (_, k) { return k; })];
+    }
+    if (card.r >= 11) {
+      var same = []; for (i = 0; i < table.length; i++) if (table[i].r === card.r) same.push(i);
+      return same.length ? [same] : [];
+    }
+    var idx = []; for (i = 0; i < table.length; i++) if (table[i].r <= 10) idx.push(i);
+    var n = idx.length, seen = {};
+    for (var m = 1; m < (1 << n); m++) {
+      var sum = 0, pick = [];
+      for (var b = 0; b < n; b++) if (m & (1 << b)) { sum += table[idx[b]].r; pick.push(idx[b]); }
+      if (sum === card.r) res.push(pick);
+    }
+    // standard house rule: you must take every card of your own rank that is on the table
+    var sameRank = []; for (i = 0; i < table.length; i++) if (table[i].r === card.r) sameRank.push(i);
+    if (sameRank.length) res = res.filter(function (p) { return sameRank.every(function (x) { return p.indexOf(x) >= 0; }); });
+    return res;
+  }
+
+  function newGame(rules, rnd) {
+    rules = Object.assign({}, DEFAULT_RULES, rules || {});
+    var deck = shuffle(newDeck(), rnd);
+    var st = { rules: rules, deck: deck, table: [], hands: [[], []], caps: [[], []], bonus: [0, 0], basras: [0, 0], turn: 0, lastCap: -1, over: false, log: null, scoreBreak: null };
+    for (var i = 0; i < 4; i++) st.table.push(st.deck.pop());
+    deal(st);
+    return st;
+  }
+  function deal(st) {
+    for (var i = 0; i < st.rules.deal; i++) { st.hands[0].push(st.deck.pop()); st.hands[1].push(st.deck.pop()); }
+  }
+  function legal(st, p) {
+    var h = st.hands[p], out = [];
+    var anyCap = h.some(function (c) { return options(st.table, c, st.rules).length > 0; });
+    h.forEach(function (c, hi) {
+      var o = options(st.table, c, st.rules);
+      if (o.length) o.forEach(function (pick, oi) { out.push({ hi: hi, oi: oi }); });
+      else if (!(st.rules.forced && false)) out.push({ hi: hi, oi: -1 });
+    });
+    return out;
+  }
+  function apply(st, p, hi, oi) {
+    if (st.over || st.turn !== p) return false;
+    var card = st.hands[p][hi]; if (!card) return false;
+    var opts = options(st.table, card, st.rules);
+    if (oi >= 0 && !opts[oi]) return false;
+    if (oi < 0 && opts.length) return false; // capture is mandatory
+    st.hands[p].splice(hi, 1);
+    var info = { p: p, card: card, took: [], basra: 0 };
+    if (oi < 0) { st.table.push(card); }
+    else {
+      var pick = opts[oi].slice().sort(function (a, b) { return b - a; });
+      pick.forEach(function (k) { info.took.push(st.table.splice(k, 1)[0]); });
+      st.caps[p].push(card); info.took.forEach(function (c) { st.caps[p].push(c); });
+      st.lastCap = p;
+      if (!st.table.length) {
+        if (card.r === 11) { st.bonus[p] += st.rules.jBasraPts; info.basra = 2; }
+        else { st.bonus[p] += st.rules.basraPts; info.basra = 1; }
+        st.basras[p]++;
+      }
+    }
+    st.log = info;
+    st.turn = 1 - p;
+    if (!st.hands[0].length && !st.hands[1].length) {
+      if (st.deck.length) deal(st); else finish(st);
+    }
+    return true;
+  }
+  function finish(st) {
+    if (st.table.length && st.lastCap >= 0) { st.table.forEach(function (c) { st.caps[st.lastCap].push(c); }); st.table = []; }
+    var R = st.rules, br = [{ pts: st.bonus[0] }, { pts: st.bonus[1] }];
+    var n0 = st.caps[0].length, n1 = st.caps[1].length;
+    var cards = [0, 0]; if (n0 > n1) cards[0] = R.cardsPts; else if (n1 > n0) cards[1] = R.cardsPts;
+    var clubs = [0, 0]; var c0 = st.caps[0].filter(function (c) { return c.s === 0; }).length, c1 = st.caps[1].filter(function (c) { return c.s === 0; }).length;
+    if (c0 > c1) clubs[0] = R.clubsPts; else if (c1 > c0) clubs[1] = R.clubsPts;
+    var sp = [0, 0];
+    for (var p = 0; p < 2; p++) st.caps[p].forEach(function (c) {
+      if (c.r === 1) sp[p] += R.acePts; if (c.r === 10 && c.s === 1) sp[p] += R.tenD; if (c.r === 2 && c.s === 0) sp[p] += R.twoC;
+    });
+    st.scoreBreak = [0, 1].map(function (p) { return { basra: st.bonus[p], cards: cards[p], clubs: clubs[p], special: sp[p], total: st.bonus[p] + cards[p] + clubs[p] + sp[p], count: st.caps[p].length }; });
+    st.over = true;
+    var a = st.scoreBreak[0].total, b = st.scoreBreak[1].total;
+    st.winner = a > b ? 0 : (b > a ? 1 : -1);
+  }
+  function view(st, p) {
+    var q = 1 - p;
+    return {
+      table: st.table, hand: st.hands[p], oppCount: st.hands[q].length, deckLeft: st.deck.length,
+      myCaps: st.caps[p].length, oppCaps: st.caps[q].length, myBasra: st.basras[p], oppBasra: st.basras[q],
+      myBonus: st.bonus[p], oppBonus: st.bonus[q],
+      myTurn: st.turn === p && !st.over, over: st.over, log: st.log ? { mine: st.log.p === p, card: st.log.card, took: st.log.took, basra: st.log.basra } : null,
+      score: st.over ? [st.scoreBreak[p], st.scoreBreak[q]] : null, won: st.over ? (st.winner === p ? 1 : (st.winner === -1 ? 0 : -1)) : 0,
+      options: st.turn === p && !st.over ? st.hands[p].map(function (c) { return options(st.table, c, st.rules); }) : null,
+      rules: st.rules
+    };
+  }
+
+  // ---------- AI ----------
+  function cardValue(c) {
+    var v = 1; if (c.s === 0) v += 0.5; if (c.r === 1) v += 1; if (c.r === 10 && c.s === 1) v += 3; if (c.r === 2 && c.s === 0) v += 2; if (isSevenD(c)) v += 1; if (c.r === 11) v += 0.5;
+    return v;
+  }
+  function reachable(table) {
+    var set = {}, idx = []; table.forEach(function (c, i) { if (c.r <= 10) idx.push(c.r); });
+    var n = Math.min(idx.length, 10);
+    for (var m = 1; m < (1 << n); m++) { var s = 0; for (var b = 0; b < n; b++) if (m & (1 << b)) s += idx[b]; if (s <= 10) set[s] = 1; }
+    return Object.keys(set).length;
+  }
+  function chooseAI(st, p, level) {
+    var h = st.hands[p], cands = [];
+    var seen = {}; st.caps[0].concat(st.caps[1], st.table, h).forEach(function (c) { seen[cid(c)] = 1; });
+    var jLeft = 0; [11].forEach(function (r) { for (var s = 0; s < 4; s++) if (!seen[s * 13 + r - 1]) jLeft++; });
+    h.forEach(function (card, hi) {
+      var opts = options(st.table, card, st.rules);
+      if (!opts.length) {
+        var tbl = st.table.concat([card]);
+        var score = -cardValue(card) * 1.2;
+        if (level >= 3) score -= reachable(tbl) * 0.12 + (tbl.length >= 3 ? jLeft * 0.25 : 0);
+        if (level >= 2 && card.r >= 11 && !st.rules.jTakesAll) score += 0.3;
+        cands.push({ hi: hi, oi: -1, s: score });
+      } else {
+        opts.forEach(function (pick, oi) {
+          var gain = cardValue(card), left = st.table.filter(function (_, k) { return pick.indexOf(k) < 0; });
+          pick.forEach(function (k) { gain += cardValue(st.table[k]); });
+          if (!left.length) gain += card.r === 11 ? st.rules.jBasraPts * 0.35 : st.rules.basraPts * 0.6;
+          if (level >= 3) { gain -= left.length ? reachable(left) * 0.1 : 0; if (card.r === 11 && left.length === 0 && st.table.length < 3) gain -= 2; }
+          if (level >= 3 && (card.r === 11 || isSevenD(card)) && st.table.length <= 2) gain -= 3; // save wildcards for big tables
+          cands.push({ hi: hi, oi: oi, s: gain });
+        });
+      }
+    });
+    var capCands = cands.filter(function (c) { return c.oi >= 0; });
+    if (capCands.length) cands = capCands;
+    if (level <= 1) return cands[Math.floor(Math.random() * cands.length)];
+    cands.sort(function (a, b) { return b.s - a.s; });
+    if (level === 2 && cands.length > 1 && Math.random() < 0.2) return cands[1];
+    return cands[0];
+  }
+
+  var API = { DEFAULT_RULES: DEFAULT_RULES, SUITS: SUITS, rname: rname, newDeck: newDeck, shuffle: shuffle, options: options, newGame: newGame, apply: apply, legal: legal, view: view, chooseAI: chooseAI, finish: finish, cid: cid };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.KCE = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer>/* كوتشينة الدوك - app.js */
+(function () {
+'use strict';
+var E = window.KCE;
+var $ = function (s) { return document.querySelector(s); };
+var OWNER_EMAIL = 'eldoctara@gmail.com';
+var FB = { apiKey: 'AIzaSyB-9Lwtv52nzF2gLvPuqolDa-VI8BEi05M', authDomain: 'mizaniya-gifts-eg.firebaseapp.com', projectId: 'mizaniya-gifts-eg', storageBucket: 'mizaniya-gifts-eg.firebasestorage.app', messagingSenderId: '613366769429', appId: '1:613366769429:web:b2e987dfa724d065e82b1c' };
+var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+var NS = 'kotcheena/v1/';
+
+/* ---------- default config (admin can override in cloud) ---------- */
+var CFG0 = {
+  rewards: { win: 60, lose: 15, draw: 30, xpWin: 40, xpLose: 12, basra: 8, onlineBonus: 1.5, k: 24 },
+  backUnlockLevel: 5, startCoins: 500, startGems: 5, adReward: 25, adDaily: 6, adLink: '', adScript: '',
+  rules: E.DEFAULT_RULES,
+  shop: [
+    { id: 'back_blue', t: 'back', n: 'أزرق كلاسيك', p: 0, c: 'coins', css: 'linear-gradient(135deg,#1d4ed8,#0b1f5c)' },
+    { id: 'back_red', t: 'back', n: 'أحمر ملكي', p: 0, c: 'coins', css: 'repeating-linear-gradient(45deg,#b91c1c,#b91c1c 6px,#7f1111 6px,#7f1111 12px)' },
+    { id: 'back_gold', t: 'back', n: 'ذهبي', p: 400, c: 'coins', css: 'linear-gradient(135deg,#f9d976,#b8860b)' },
+    { id: 'back_pyr', t: 'back', n: 'أهرامات', p: 700, c: 'coins', css: 'linear-gradient(180deg,#f2c46d 0 55%,#c68b2c 55%)' },
+    { id: 'back_neon', t: 'back', n: 'نيون', p: 1200, c: 'coins', css: 'linear-gradient(135deg,#00e5ff,#7c3aed 60%,#ff2d95)' },
+    { id: 'back_nile', t: 'back', n: 'النيل', p: 10, c: 'gems', css: 'linear-gradient(160deg,#0ea5a4,#064e6e)' },
+    { id: 'back_dark', t: 'back', n: 'ليل', p: 15, c: 'gems', css: 'radial-gradient(circle,#444,#000)' },
+    { id: 'tb_green', t: 'table', n: 'أخضر', p: 0, c: 'coins', css: 'radial-gradient(#177a58,#0a4030)' },
+    { id: 'tb_blue', t: 'table', n: 'أزرق', p: 300, c: 'coins', css: 'radial-gradient(#2459b5,#0c2a60)' },
+    { id: 'tb_wine', t: 'table', n: 'بوردو', p: 500, c: 'coins', css: 'radial-gradient(#8b1e3f,#3b0b1b)' },
+    { id: 'tb_night', t: 'table', n: 'ليلي', p: 8, c: 'gems', css: 'radial-gradient(#2d2a55,#0a0a1e)' },
+    { id: 'av_1', t: 'avatar', n: 'الدوك', p: 0, c: 'coins', e: '🦆' },
+    { id: 'av_2', t: 'avatar', n: 'الملك', p: 150, c: 'coins', e: '🤴' },
+    { id: 'av_3', t: 'avatar', n: 'الأسد', p: 250, c: 'coins', e: '🦁' },
+    { id: 'av_4', t: 'avatar', n: 'الصقر', p: 350, c: 'coins', e: '🦅' },
+    { id: 'av_5', t: 'avatar', n: 'النجم', p: 600, c: 'coins', e: '🌟' },
+    { id: 'av_6', t: 'avatar', n: 'التنين', p: 6, c: 'gems', e: '🐲' },
+    { id: 'av_7', t: 'avatar', n: 'الجوكر', p: 10, c: 'gems', e: '🃏' },
+    { id: 'em_pack', t: 'emote', n: 'تعليقات VIP', p: 300, c: 'coins', e: '😎' },
+    { id: 'boost_x2', t: 'boost', n: 'مضاعف عملات ساعة ×2', p: 200, c: 'coins', e: '⚡' },
+    { id: 'gems10', t: 'swap', n: '10 جواهر', p: 1500, c: 'coins', e: '💎' }
+  ],
+  challenges: [
+    { id: 'd_play3', n: 'العب 3 دورات', ev: 'games', goal: 3, coins: 80, xp: 20 },
+    { id: 'd_win2', n: 'اكسب دورتين', ev: 'wins', goal: 2, coins: 120, xp: 30 },
+    { id: 'd_basra', n: 'اعمل بصرة', ev: 'basras', goal: 1, coins: 100, xp: 25 },
+    { id: 'd_online', n: 'العب أونلاين مرة', ev: 'online', goal: 1, coins: 100, gems: 1, xp: 30 },
+    { id: 'd_21', n: 'اكسب في ٢١ مرتين', ev: 'w21', goal: 2, coins: 90, xp: 20 }
+  ],
+  achievements: [
+    { id: 'a_w1', n: 'أول فوز', ev: 'wins', goal: 1, coins: 100 }, { id: 'a_w25', n: '25 فوز', ev: 'wins', goal: 25, coins: 600, gems: 5 },
+    { id: 'a_w100', n: '100 فوز', ev: 'wins', goal: 100, coins: 2500, gems: 20 }, { id: 'a_b10', n: '10 بصرات', ev: 'basras', goal: 10, coins: 300 },
+    { id: 'a_b50', n: '50 بصرة', ev: 'basras', goal: 50, coins: 1500, gems: 10 }, { id: 'a_on10', n: 'لاعب أونلاين (10 مباريات)', ev: 'online', goal: 10, coins: 500, gems: 3 },
+    { id: 'a_t1', n: 'بطل بطولة الحارة', ev: 'tourWins', goal: 1, coins: 500, gems: 5 }
+  ],
+  tournament: { name: 'بطولة الحارة', rounds: [1, 2, 3], prize: { coins: 600, gems: 6 }, entry: 0 },
+  news: 'أهلاً بيك في كوتشينة الدوك! العب، اكسب عملات، وافتح ظهر ورق بصورتك.'
+};
+var CFG = JSON.parse(JSON.stringify(CFG0));
+function mergeCfg(o) { if (!o) return; ['rewards', 'rules', 'tournament'].forEach(function (k) { if (o[k]) Object.assign(CFG[k], o[k]); }); ['backUnlockLevel', 'startCoins', 'startGems', 'adReward', 'adDaily', 'adLink', 'adScript', 'news'].forEach(function (k) { if (o[k] != null) CFG[k] = o[k]; }); ['challenges', 'achievements'].forEach(function (k) { if (o[k] && o[k].length) CFG[k] = o[k]; }); if (o.shop && o.shop.length) { var have = {}; o.shop.forEach(function (x) { have[x.id] = 1; }); CFG.shop = o.shop.concat((window.KC_BACKS || []).filter(function (b) { return !have[b.id]; })); } }
+
+/* ---------- helpers ---------- */
+function toast(m) { var t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 2600); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function uid8() { return Math.random().toString(36).slice(2, 10); }
+function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal() { $('#modal').classList.remove('on'); }
+window.KC = { closeModal: closeModal };
+var LV = function (xp) { return Math.floor(xp / 100) + 1; };
+var RANKS = [[0, 'برونز 🥉'], [1100, 'فضة 🥈'], [1250, 'ذهب 🥇'], [1450, 'بلاتين 💠'], [1700, 'ماسي 💎'], [2000, 'أسطورة 👑']];
+function rankOf(r) { var n = RANKS[0][1]; RANKS.forEach(function (x) { if (r >= x[0]) n = x[1]; }); return n; }
+
+/* ---------- profile ---------- */
+var P = null, cloud = { ok: false, user: null, db: null, auth: null, warned: false };
+function defProfile() {
+  return { name: '', coins: CFG.startCoins, gems: CFG.startGems, xp: 0, rating: 1000, owned: ['back_blue', 'back_red', 'tb_green', 'av_1'], eq: { back: 'back_blue', table: 'tb_green', avatar: 'av_1' }, custom: '', stats: { games: 0, wins: 0, losses: 0, basras: 0, online: 0, w21: 0, tourWins: 0, best21: 0, streakBest: 0 },
+    day: today(), dc: {}, claimed: {}, ach: {}, boostUntil: 0, adsDay: today(), adsCnt: 0, login: { last: '', streak: 0 }, spinDay: '', rules: null, tour: null, created: Date.now() };
+}
+function loadLocal() { try { P = JSON.parse(localStorage.getItem('kc_profile')); } catch (e) { P = null; } if (!P) P = defProfile(); P = Object.assign(defProfile(), P); P.stats = Object.assign(defProfile().stats, P.stats); dayRoll(); }
+function dayRoll() { if (P.day !== today()) { P.day = today(); P.dc = {}; P.claimed = {}; P.adsDay = today(); P.adsCnt = 0; } }
+var saveT = null;
+function save() { try { localStorage.setItem('kc_profile', JSON.stringify(P)); } catch (e) {} clearTimeout(saveT); saveT = setTimeout(cloudSave, 1500); }
+function cloudSave() {
+  if (!cloud.ok || !cloud.user || !P.name) return;
+  var d = JSON.parse(JSON.stringify(P)); d.uid = cloud.user.uid; d.email = cloud.user.email || ''; d.updated = Date.now();
+  cloud.db.collection('kc_users').doc(cloud.user.uid).set(d).catch(function (e) { cloudWarn(e); });
+}
+function cloudWarn(e) { if (!cloud.warned) { cloud.warned = true; toast('الحفظ السحابي مش شغال دلوقتي، بيتحفظ على موبايلك'); } console.warn(e); }
+function isOwner() { return !!(cloud.user && (cloud.user.email || '').toLowerCase() === OWNER_EMAIL); }
+function addCur(c, n) { P[c] = Math.max(0, (P[c] | 0) + Math.round(n)); }
+function boosted() { return P.boostUntil > Date.now(); }
+function ev(k, n) { n = n || 1; P.stats[k] = (P.stats[k] | 0) + n; P.dc[k] = (P.dc[k] | 0) + n; }
+
+/* ---------- cloud ---------- */
+function initCloud() {
+  if (!window.firebase) { setTimeout(initCloud, 1500); if (!initCloud.n) initCloud.n = 0; if (++initCloud.n > 6) { render(); } return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FB);
+    cloud.auth = firebase.auth(); cloud.db = firebase.firestore(); cloud.ok = true;
+    cloud.auth.getRedirectResult().catch(function () {});
+    cloud.auth.onAuthStateChanged(function (u) { cloud.user = u; if (u) afterLogin(u); else render(); });
+    cloud.db.collection('kc_config').doc('main').get().then(function (s) { if (s.exists) { mergeCfg(s.data()); render(); } }).catch(function () {});
+  } catch (e) { console.warn(e); }
+}
+function afterLogin(u) {
+  cloud.db.collection('kc_users').doc(u.uid).get().then(function (s) {
+    if (s.exists) { var d = s.data(); var local = P; P = Object.assign(defProfile(), d); P.stats = Object.assign(defProfile().stats, d.stats); dayRoll(); if (local.name && !d.name) P.name = local.name; localStorage.setItem('kc_profile', JSON.stringify(P)); loginBonus(); render(); }
+    else { if (!P.name) { askName(true); } else claimName(P.name, function (ok) { if (ok) { cloudSave(); render(); } else askName(true); }); }
+  }).catch(function (e) { cloudWarn(e); render(); });
+}
+function signIn() {
+  if (!cloud.ok) return toast('الإنترنت مش متاح');
+  var pr = new firebase.auth.GoogleAuthProvider();
+  cloud.auth.signInWithPopup(pr).catch(function (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/cancelled-popup-request')) cloud.auth.signInWithRedirect(pr); else toast('فشل تسجيل الدخول'); });
+}
+function signOut() { cloud.auth && cloud.auth.signOut(); }
+function validName(n) { return /^[\u0600-\u06FFa-zA-Z0-9_]{3,16}$/.test(n); }
+function claimName(name, cb) {
+  var key = name.toLowerCase(), ref = cloud.db.collection('kc_names').doc(key);
+  cloud.db.runTransaction(function (tx) { return tx.get(ref).then(function (s) { if (s.exists && s.data().uid !== cloud.user.uid) throw new Error('taken'); tx.set(ref, { uid: cloud.user.uid, name: name }); }); })
+    .then(function () { cb(true); }).catch(function (e) { cb(false, e && e.message === 'taken' ? 'الاسم مأخوذ' : 'تعذر حجز الاسم'); });
+}
+function askName(first) {
+  modal('<h3>اختار اسم المستخدم</h3><div class="sub">اسم فريد ليك (3-16 حرف أو رقم أو _). مش هينفع حد تاني ياخده.</div><input id="nm" maxlength="16" placeholder="مثال: ملك_الكوتشينة" value="' + esc(P.name) + '"><button class="btn" id="nmOk">تأكيد</button>' + (first ? '' : '<button class="btn sec" onclick="KC.closeModal()">إلغاء</button>'));
+  $('#nmOk').onclick = function () {
+    var n = $('#nm').value.trim(); if (!validName(n)) return toast('الاسم لازم 3-16 حرف/رقم/_');
+    if (cloud.user) claimName(n, function (ok, msg) { if (ok) { P.name = n; save(); cloudSave(); closeModal(); loginBonus(); render(); } else toast(msg); });
+    else { P.name = n; save(); closeModal(); render(); }
+  };
+}
+function loginBonus() {
+  if (P.login.last === today()) return;
+  var y = new Date(Date.now() - 864e5), yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  P.login.streak = P.login.last === yk ? P.login.streak + 1 : 1; P.login.last = today();
+  var c = 50 + Math.min(P.login.streak, 7) * 30, g = P.login.streak % 7 === 0 ? 3 : 0;
+  addCur('coins', c); if (g) addCur('gems', g); save();
+  modal('<h3>🎁 مكافأة الدخول اليومية</h3><div class="sub">يوم رقم ' + P.login.streak + ' متتالي</div><div class="h1">+' + c + ' 🪙' + (g ? ' +' + g + ' 💎' : '') + '</div><div class="sub">ادخل كل يوم، وفي اليوم السابع جواهر!</div><button class="btn" onclick="KC.closeModal()">تمام</button>');
+}
+
+/* ---------- card rendering ---------- */
+function backCss() { var it = CFG.shop.filter(function (x) { return x.id === P.eq.back; })[0]; if (P.eq.back === 'custom' && P.custom) return 'background-image:url(' + P.custom + ')'; if (it && it.img) return 'background-image:url(' + it.img + ')'; return 'background:' + (it ? it.css : '#1d4ed8'); }
+function cardH(c, cls) { var red = c.s === 1 || c.s === 2; return '<div class="pc ' + (red ? 'red ' : '') + (cls || '') + '"><span class="r">' + E.rname(c.r) + '</span><span class="s">' + E.SUITS[c.s] + '</span></div>'; }
+function backH(cls) { return '<div class="pc back ' + (cls || '') + '" style="' + backCss() + '"></div>'; }
+
+/* ---------- navigation ---------- */
+var tab = 'home', G = null;
+function render() {
+  if (G && G.active) return renderGame();
+  var app = $('#app');
+  var lv = LV(P.xp), pct = P.xp % 100;
+  var av = (CFG.shop.filter(function (x) { return x.id === P.eq.avatar; })[0] || { e: '🦆' }).e;
+  var head = '<div class="top"><div class="av">' + av + '</div><div class="nm"><b>' + esc(P.name || 'ضيف') + '</b><small>مستوى ' + lv + ' · ' + rankOf(P.rating) + ' · ' + P.rating + '</small><div class="bar"><i style="width:' + pct + '%"></i></div></div><span class="chip">🪙 ' + P.coins + '</span><span class="chip">💎 ' + P.gems + '</span></div>';
+  var body = ({ home: pHome, play: pPlay, shop: pShop, quests: pQuests, me: pMe })[tab]();
+  var nav = [['home', '🏠', 'الرئيسية'], ['play', '🃏', 'العب'], ['quests', '🏆', 'التحديات'], ['shop', '🛍️', 'المتجر'], ['me', '👤', 'أنا']].map(function (n) { return '<div class="' + (tab === n[0] ? 'on' : '') + '" onclick="KC.go(\'' + n[0] + '\')"><span>' + n[1] + '</span>' + n[2] + '</div>'; }).join('');
+  app.innerHTML = head + '<div class="scroll">' + body + '</div><div class="nav">' + nav + '</div>';
+  bind();
+}
+KC.go = function (t) { tab = t; render(); };
+function bind() { var fns = document.querySelectorAll('[data-f]'); fns.forEach(function (el) { el.onclick = function () { var f = el.getAttribute('data-f').split(','); KC[f[0]] && KC[f[0]](f[1], f[2]); }; }); }
+
+function pHome() {
+  var h = '<div class="h1">♠ كوتشينة الدوك ♥</div><div class="sub">' + esc(CFG.news) + '</div>';
+  if (!P.name) h += '<button class="btn" data-f="name">اختار اسم المستخدم</button>';
+  if (cloud.ok && !cloud.user) h += '<button class="btn sec" data-f="signin">سجّل دخول بجوجل (للأونلاين والحفظ السحابي)</button>';
+  h += '<div class="grid"><div class="tile" data-f="startAI,1"><span class="ic">🤖</span>ضد الكمبيوتر<small>سهل / متوسط / صعب</small></div><div class="tile" data-f="online"><span class="ic">🌍</span>أونلاين عالمي<small>مطابقة بالمستوى</small></div><div class="tile" data-f="local"><span class="ic">📶</span>واي فاي / هوت سبوت<small>من غير إنترنت</small></div><div class="tile" data-f="friend"><span class="ic">🤝</span>تحدي صاحبك<small>بكود غرفة</small></div><div class="tile" data-f="tour"><span class="ic">🏆</span>' + esc(CFG.tournament.name) + '<small>جايزة ' + CFG.tournament.prize.coins + ' 🪙 + ' + CFG.tournament.prize.gems + ' 💎</small></div><div class="tile" data-f="g21"><span class="ic">🎴</span>واحد وعشرين<small>راهن بعملاتك</small></div><div class="tile" data-f="hilo"><span class="ic">📈</span>أعلى ولا أقل<small>سلسلة وكاش أوت</small></div><div class="tile" data-f="spin"><span class="ic">🎡</span>عجلة الحظ<small>لفة يومية مجانية</small></div></div>';
+  if (CFG.adLink) h += '<button class="btn sec" data-f="ad">📺 شاهد إعلان واكسب ' + CFG.adReward + ' 🪙 (' + (CFG.adDaily - P.adsCnt) + ' متبقي)</button>';
+  h += '<div class="card"><b>🎯 قواعد البصرة</b><div class="sub" style="text-align:right">اضرب ورقة تساوي ورقة على الأرض أو مجموع أوراق. الولد (J) يلم كل الأرض و٧♦ كمان. البصرة = تنضف الأرض (+10، والولد +30). الأكتر أوراق +30، الأكتر سباتي +7، ١٠♦ +3، ٢♣ +2، كل آص +1. تقدر تعدل القواعد من «أنا ← القواعد».</div></div>';
+  return h;
+}
+function pPlay() {
+  return '<div class="h1">اختار طريقة اللعب</div>' +
+    '<div class="card"><b>🤖 ضد الكمبيوتر</b><div class="row"><button class="btn sec sm" data-f="startAI,1">سهل</button><button class="btn sec sm" data-f="startAI,2">متوسط</button><button class="btn sec sm" data-f="startAI,3">خبير</button></div></div>' +
+    '<div class="card"><b>🌍 أونلاين عالمي</b><div class="sub" style="text-align:right">بيدوّر على لاعب قريب من مستواك (' + P.rating + ' نقطة). محتاج تسجيل دخول.</div><button class="btn" data-f="online">ابحث عن خصم</button></div>' +
+    '<div class="card"><b>📶 واي فاي مباشر / هوت سبوت</b><div class="sub" style="text-align:right">اتصلوا بنفس الشبكة (أو هوت سبوت موبايل) وبدّلوا كود الاتصال. ما يحتاجش إنترنت.</div><button class="btn sec" data-f="local">ابدأ لعب محلي</button></div>' +
+    '<div class="card"><b>🤝 تحدي صاحبك بكود</b><button class="btn sec" data-f="friend">اعمل / ادخل غرفة</button></div>' +
+    '<div class="card"><b>🏆 ' + esc(CFG.tournament.name) + '</b><div class="sub" style="text-align:right">' + CFG.tournament.rounds.length + ' جولات ضد كمبيوتر بتزيد صعوبة. اكسب كلهم واخد الجايزة.</div><button class="btn sec" data-f="tour">ادخل البطولة</button></div>';
+}
+function pQuests() {
+  var h = '<div class="h1">التحديات</div><div class="sub">بتتجدد كل يوم</div>';
+  CFG.challenges.forEach(function (c) { var cur = Math.min(c.goal, P.dc[c.ev] | 0), done = cur >= c.goal, cl = P.claimed[c.id]; h += '<div class="card"><div class="row"><div class="g"><b>' + esc(c.n) + '</b><div class="bar"><i style="width:' + (cur / c.goal * 100) + '%"></i></div><small>' + cur + '/' + c.goal + ' · ' + c.coins + ' 🪙' + (c.gems ? ' + ' + c.gems + ' 💎' : '') + '</small></div>' + (cl ? '<span class="tag">تم</span>' : '<button class="btn sm" ' + (done ? '' : 'disabled') + ' data-f="claim,' + c.id + '">استلم</button>') + '</div></div>'; });
+  h += '<div class="h1" style="font-size:20px">الإنجازات</div>';
+  CFG.achievements.forEach(function (a) { var cur = Math.min(a.goal, P.stats[a.ev] | 0), done = cur >= a.goal, cl = P.ach[a.id]; h += '<div class="card"><div class="row"><div class="g"><b>' + esc(a.n) + '</b><div class="bar"><i style="width:' + (cur / a.goal * 100) + '%"></i></div><small>' + cur + '/' + a.goal + ' · ' + a.coins + ' 🪙' + (a.gems ? ' + ' + a.gems + ' 💎' : '') + '</small></div>' + (cl ? '<span class="tag">تم</span>' : '<button class="btn sm" ' + (done ? '' : 'disabled') + ' data-f="claimA,' + a.id + '">استلم</button>') + '</div></div>'; });
+  h += '<div class="h1" style="font-size:20px">المتصدرين</div><div id="lb" class="card"><button class="btn sec" data-f="lb">عرض أفضل 20 لاعب</button></div>';
+  return h;
+}
+KC.claim = function (id) { var c = CFG.challenges.filter(function (x) { return x.id === id; })[0]; if (!c || P.claimed[id] || (P.dc[c.ev] | 0) < c.goal) return; P.claimed[id] = 1; addCur('coins', c.coins); if (c.gems) addCur('gems', c.gems); P.xp += c.xp || 0; save(); toast('تم الاستلام'); render(); };
+KC.claimA = function (id) { var a = CFG.achievements.filter(function (x) { return x.id === id; })[0]; if (!a || P.ach[id] || (P.stats[a.ev] | 0) < a.goal) return; P.ach[id] = 1; addCur('coins', a.coins); if (a.gems) addCur('gems', a.gems); save(); toast('إنجاز جديد! 🎉'); render(); };
+KC.lb = function () {
+  if (!cloud.ok || !cloud.user) return toast('سجّل دخول الأول');
+  cloud.db.collection('kc_users').orderBy('rating', 'desc').limit(20).get().then(function (q) { var h = '<table class="lb">'; var i = 0; q.forEach(function (d) { var x = d.data(); i++; h += '<tr><td>' + i + '</td><td>' + esc(x.name) + '</td><td>' + rankOf(x.rating | 0) + '</td><td>' + (x.rating | 0) + '</td></tr>'; }); $('#lb').innerHTML = h + '</table>'; }).catch(function (e) { cloudWarn(e); toast('تعذر تحميل المتصدرين'); });
+};
+
+/* ---------- shop / profile ---------- */
+function pShop() {
+  var h = '<div class="h1">المتجر</div><div class="sub">كل حاجة بعملات اللعبة. العملات بتتكسب من اللعب</div>';
+  [['back', 'ظهر الكروت'], ['table', 'الترابيزة'], ['avatar', 'الشخصيات'], ['emote', 'تعليقات'], ['boost', 'مضاعفات'], ['swap', 'تحويل']].forEach(function (g) {
+    var items = CFG.shop.filter(function (x) { return x.t === g[0]; }); if (!items.length) return;
+    h += '<div class="card"><b>' + g[1] + '</b><div class="shopgrid" style="margin-top:8px">';
+    items.forEach(function (it) {
+      var own = P.owned.indexOf(it.id) >= 0 || (it.p === 0), eq = P.eq[it.t] === it.id, pv = it.t === 'back' ? '<div class="pc back" style="' + (it.img ? 'background-image:url(' + esc(it.img) + ')' : 'background:' + it.css) + '"></div>' : it.t === 'table' ? '<div style="width:54px;height:54px;border-radius:12px;background:' + it.css + '"></div>' : '<span>' + (it.e || '🎁') + '</span>';
+      var consumable = it.t === 'boost' || it.t === 'swap';
+      h += '<div class="item"><div class="pv">' + pv + '</div>' + esc(it.n) + '<br>' + (own && !consumable ? (eq ? '<span class="tag">مستخدم</span>' : '<button class="btn sm sec" data-f="equip,' + it.id + '">استخدم</button>') : (it.lvl && LV(P.xp) < it.lvl ? '<span class="tag">🔒 مستوى ' + it.lvl + '</span><br><small>' + it.p + (it.c === 'gems' ? ' 💎' : ' 🪙') + '</small>' : '<button class="btn sm" data-f="buy,' + it.id + '">' + it.p + (it.c === 'gems' ? ' 💎' : ' 🪙') + '</button>')) + '</div>';
+    });
+    h += '</div></div>';
+  });
+  var lv = LV(P.xp), can = lv >= CFG.backUnlockLevel;
+  h += '<div class="card"><b>🖼️ ظهر الكروت بصورتك</b><div class="sub" style="text-align:right">' + (can ? 'مفتوح! ارفع صورتك.' : 'بيتفتح عند مستوى ' + CFG.backUnlockLevel + ' (انت مستوى ' + lv + ')') + '</div><input type="file" id="cb" accept="image/*" ' + (can ? '' : 'disabled') + '>' + (P.custom ? '<div class="row" style="margin-top:8px"><div class="pc back" style="background-image:url(' + P.custom + ')"></div><button class="btn sm sec" data-f="equip,custom">استخدمها</button></div>' : '') + '</div>';
+  setTimeout(function () { var f = $('#cb'); if (f) f.onchange = function () { var file = f.files[0]; if (!file) return; var img = new Image(); img.onload = function () { var c = document.createElement('canvas'); c.width = 160; c.height = 224; var x = c.getContext('2d'); var s = Math.max(160 / img.width, 224 / img.height), w = img.width * s, hh = img.height * s; x.drawImage(img, (160 - w) / 2, (224 - hh) / 2, w, hh); P.custom = c.toDataURL('image/jpeg', .75); P.eq.back = 'custom'; save(); toast('تم! ظهر الكروت بصورتك'); render(); }; img.src = URL.createObjectURL(file); }; }, 0);
+  return h;
+}
+KC.equip = function (id) { var it = CFG.shop.filter(function (x) { return x.id === id; })[0]; var t = id === 'custom' ? 'back' : it.t; P.eq[t] = id; save(); render(); };
+KC.buy = function (id) {
+  var it = CFG.shop.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+  if (it.lvl && LV(P.xp) < it.lvl) return toast('بيتفتح عند مستوى ' + it.lvl);
+  if ((P[it.c] | 0) < it.p) return toast('رصيدك مش كفاية');
+  addCur(it.c, -it.p);
+  if (it.t === 'boost') P.boostUntil = Math.max(Date.now(), P.boostUntil) + 3600e3;
+  else if (it.t === 'swap') addCur('gems', 10);
+  else { P.owned.push(id); P.eq[it.t] = id; }
+  save(); toast('تم الشراء ✅'); render();
+};
+function pMe() {
+  var s = P.stats, h = '<div class="h1">ملفي</div>';
+  h += '<div class="card"><b>' + esc(P.name || 'ضيف') + '</b> ' + (cloud.user ? '<small>(' + esc(cloud.user.email) + ')</small>' : '<small>(غير مسجل)</small>') + '<div class="sub" style="text-align:right">مستوى ' + LV(P.xp) + ' · ' + rankOf(P.rating) + ' (' + P.rating + ')<br>لعب ' + s.games + ' · فوز ' + s.wins + ' · بصرات ' + s.basras + ' · أونلاين ' + s.online + '<br>أطول سلسلة دخول: ' + P.login.streak + ' يوم</div></div>';
+  h += '<button class="btn sec" data-f="name">تغيير اسم المستخدم</button><button class="btn sec" data-f="rules">⚙️ قواعد اللعب (تخصيص كامل)</button>';
+  h += cloud.user ? '<button class="btn sec" data-f="signout">تسجيل خروج</button>' : '<button class="btn" data-f="signin">تسجيل دخول بجوجل</button>';
+  if (isOwner()) h += '<button class="btn red" data-f="admin">🛠️ لوحة المدير</button>';
+  h += '<div class="sub">اللعبة مجانية بالكامل. العملات افتراضية ومفيش دفع حقيقي.</div>';
+  return h;
+}
+KC.name = function () { askName(false); }; KC.signin = signIn; KC.signout = signOut;
+KC.rules = function () {
+  var R = Object.assign({}, CFG.rules, P.rules || {});
+  var f = [['basraPts', 'نقاط البصرة'], ['jBasraPts', 'نقاط بصرة الولد'], ['cardsPts', 'نقاط الأكتر أوراق'], ['clubsPts', 'نقاط الأكتر سباتي'], ['tenD', 'نقاط ١٠♦'], ['twoC', 'نقاط ٢♣'], ['acePts', 'نقاط كل آص'], ['turnSeconds', 'ثواني الدور (أونلاين)']];
+  modal('<h3>⚙️ قواعد البصرة</h3><div class="sub">بتتطبق على اللعب ضد الكمبيوتر والمحلي (أنت المضيف)</div>' + f.map(function (x) { return '<label>' + x[1] + '</label><input type="number" id="r_' + x[0] + '" value="' + R[x[0]] + '">'; }).join('') + '<label><input type="checkbox" id="r_j" style="width:auto" ' + (R.jTakesAll ? 'checked' : '') + '> الولد (J) يلم كل الأرض</label><label><input type="checkbox" id="r_7" style="width:auto" ' + (R.sevenDiamondWild ? 'checked' : '') + '> ٧♦ يلم كل الأرض</label><button class="btn" id="rOk">حفظ</button><button class="btn sec" id="rDef">رجوع للافتراضي</button>');
+  $('#rOk').onclick = function () { var o = {}; f.forEach(function (x) { o[x[0]] = Math.max(0, +$('#r_' + x[0]).value || 0); }); o.jTakesAll = $('#r_j').checked; o.sevenDiamondWild = $('#r_7').checked; P.rules = o; save(); closeModal(); toast('تم حفظ القواعد'); };
+  $('#rDef').onclick = function () { P.rules = null; save(); closeModal(); };
+};
+function curRules(online) { return online ? Object.assign({}, CFG.rules) : Object.assign({}, CFG.rules, P.rules || {}); }
+
+/* ---------- daily spin ---------- */
+KC.spin = function () {
+  if (P.spinDay === today()) return toast('اللفة اليومية خلصت، تعالى بكرة');
+  var prizes = [[40, 'coins'], [80, 'coins'], [120, 'coins'], [200, 'coins'], [1, 'gems'], [2, 'gems'], [400, 'coins'], [5, 'gems']], w = [25, 22, 18, 12, 10, 6, 4, 3];
+  var r = Math.random() * 100, i = 0, a = 0; for (; i < 8; i++) { a += w[i]; if (r < a) break; } i = Math.min(i, 7);
+  P.spinDay = today(); addCur(prizes[i][1], prizes[i][0]); save();
+  modal('<div class="wheel" id="wh">🎡</div><h3 style="text-align:center" id="wt">بتلف...</h3>');
+  var wh = $('#wh'); setTimeout(function () { wh.style.transform = 'rotate(1080deg)'; }, 50);
+  setTimeout(function () { $('#wt').innerHTML = 'كسبت ' + prizes[i][0] + (prizes[i][1] === 'gems' ? ' 💎' : ' 🪙') + '!<br><button class="btn" onclick="KC.closeModal()">تمام</button>'; render(); }, 2100);
+};
+KC.ad = function () {
+  if (!CFG.adLink) return; if (P.adsCnt >= CFG.adDaily) return toast('خلصت إعلانات النهاردة');
+  var t0 = Date.now(); window.open(CFG.adLink, '_blank');
+  var h = function () { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', h); if (Date.now() - t0 >= 12000) { P.adsCnt++; addCur('coins', CFG.adReward); save(); toast('+' + CFG.adReward + ' 🪙 شكراً لدعمك'); render(); } else toast('لازم تفضل شوية على الإعلان'); } };
+  document.addEventListener('visibilitychange', h);
+};
+
+/* ---------- networking transports ---------- */
+function mqttConnect(cb, i) {
+  i = i || 0; if (i >= BROKERS.length) return cb(null);
+  var c; try { c = mqtt.connect(BROKERS[i], { clientId: 'kc_' + uid8() + uid8(), reconnectPeriod: 0, connectTimeout: 6000, clean: true }); } catch (e) { return mqttConnect(cb, i + 1); }
+  var done = false; var tm = setTimeout(function () { if (!done) { done = true; try { c.end(true); } catch (e) {} mqttConnect(cb, i + 1); } }, 7000);
+  c.on('connect', function () { if (!done) { done = true; clearTimeout(tm); cb(c); } });
+  c.on('error', function () { if (!done) { done = true; clearTimeout(tm); try { c.end(true); } catch (e) {} mqttConnect(cb, i + 1); } });
+}
+function roomTransport(c, room, seat) {
+  var tr = { onmsg: null, closed: false };
+  var mine = NS + 'r/' + room + '/' + seat, other = NS + 'r/' + room + '/' + (1 - seat);
+  c.subscribe(mine);
+  c.on('message', function (t, m) { if (t === mine && tr.onmsg) { try { tr.onmsg(JSON.parse(m.toString())); } catch (e) {} } });
+  tr.send = function (o) { c.publish(other, JSON.stringify(o)); };
+  tr.close = function () { tr.closed = true; try { c.end(true); } catch (e) {} };
+  return tr;
+}
+
+/* ---------- game session (basra) ---------- */
+function newSession(o) { stopSession(); G = Object.assign({ active: true, sel: -1, view: null, mode: 'ai', me: 0, host: true, level: 2, st: null, tr: null, oppName: 'الكمبيوتر', oppRating: 1000, oppAv: '🤖', online: false, timer: 0, tLeft: 0, emote: null, pending: null }, o); return G; }
+function stopSession() { if (G) { clearInterval(G.timer); clearTimeout(G.aiT); if (G.tr && G.tr.close) G.tr.close(); if (G.q) { clearInterval(G.q.t); try { G.q.c.end(true); } catch (e) {} } } G = null; }
+KC.startAI = function (lv) {
+  if (!P.name) return askName(false);
+  if (lv === '1' || lv === 1) { return modal('<h3>مستوى الصعوبة</h3><button class="btn sec" data-ai="1">سهل</button><button class="btn sec" data-ai="2">متوسط</button><button class="btn" data-ai="3">خبير 🔥</button><button class="btn sec" onclick="KC.closeModal()">إلغاء</button>'), document.querySelectorAll('[data-ai]').forEach(function (b) { b.onclick = function () { closeModal(); KC.startAI('L' + b.getAttribute('data-ai')); }; }); }
+  var level = +String(lv).replace('L', '') || 2;
+  var g = newSession({ mode: 'ai', level: level, oppName: ['', 'سهل', 'متوسط', 'خبير'][level] + ' 🤖', oppRating: [0, 800, 1050, 1300][level] });
+  g.st = E.newGame(curRules(false)); g.me = 0; g.host = true; g.localAI = true; g.stakeCoins = 0;
+  sendViews(); render(); aiMaybe();
+};
+function aiMaybe() { if (!G || !G.localAI || G.st.over || G.st.turn !== 1) return; clearTimeout(G.aiT); G.aiT = setTimeout(function () { if (!G) return; var m = E.chooseAI(G.st, 1, G.level); doMove(1, m.hi, m.oi); }, 900 + Math.random() * 600); }
+function doMove(p, hi, oi) {
+  if (!G || !G.host) return; var ok = E.apply(G.st, p, hi, oi); if (!ok) return;
+  var log = G.st.log; if (log && log.basra && log.p === G.me) { ev('basras'); }
+  G.tLeft = G.st.rules.turnSeconds; sendViews(); render(); aiMaybe(); if (G.st.over) endGame();
+}
+function sendViews() { if (!G || !G.host) return; G.view = E.view(G.st, G.me); if (G.tr) G.tr.send({ t: 'view', v: E.view(G.st, 1 - G.me) }); }
+function netHandler(m) {
+  if (!G) return;
+  if (m.t === 'mv' && G.host) { if (G.st.turn === 1 - G.me) doMove(1 - G.me, m.hi, m.oi); }
+  else if (m.t === 'view' && !G.host) { G.view = m.v; G.tLeft = (m.v.rules && m.v.rules.turnSeconds) || 25; if (m.v.over && !G.ended) { G.ended = true; render(); endGame(); } else render(); }
+  else if (m.t === 'join' && G.host) { G.oppName = m.name; G.oppRating = m.rating; G.oppAv = m.av || '🙂'; G.joined = true; G.tr.send({ t: 'hello', name: P.name, rating: P.rating, av: avEmoji() }); G.st = E.newGame(curRules(true)); sendViews(); render(); startTimer(); }
+  else if (m.t === 'hello' && !G.host) { G.oppName = m.name; G.oppRating = m.rating; G.oppAv = m.av || '🙂'; render(); startTimer(); }
+  else if (m.t === 'emo') { flashEmo(m.e, true); }
+  else if (m.t === 'bye') { if (G.view && !G.view.over && !G.ended) { G.ended = true; G.oppLeft = true; endGame(true); } }
+}
+function avEmoji() { return (CFG.shop.filter(function (x) { return x.id === P.eq.avatar; })[0] || { e: '🙂' }).e; }
+function startTimer() { clearInterval(G.timer); G.tLeft = (CFG.rules.turnSeconds) || 25; G.timer = setInterval(function () { if (!G) return; G.tLeft--; var el = $('#tl'); if (el) el.textContent = G.tLeft > 0 ? G.tLeft : 0; if (G.tLeft <= 0 && G.view && G.view.myTurn && !G.view.over) { autoPlay(); } }, 1000); }
+function autoPlay() { var v = G.view; var m = E.chooseAI({ hands: [v.hand, []], table: v.table, caps: [[], []], rules: v.rules, deck: [] }, 0, 1); G.tLeft = 25; KC.play(m.hi, m.oi); }
+KC.play = function (hi, oi) {
+  if (!G || !G.view || !G.view.myTurn) return; G.sel = -1;
+  if (G.host) doMove(G.me, hi, oi); else { G.tr.send({ t: 'mv', hi: hi, oi: oi }); G.view.myTurn = false; render(); }
+};
+KC.tapCard = function (hi) {
+  var v = G.view; if (!v || !v.myTurn) return toast('مش دورك');
+  var opts = v.options[hi];
+  if (!opts.length) { return KC.play(hi, -1); }
+  if (opts.length === 1) return KC.play(hi, 0);
+  var card = v.hand[hi];
+  modal('<h3>اختار اللمة</h3><div class="sub">فيه أكتر من اختيار</div>' + opts.map(function (pick, oi) { return '<div class="card" data-o="' + oi + '"><div class="row">' + pick.map(function (k) { return cardH(v.table[k], 'small'); }).join('') + '</div></div>'; }).join('') + '<button class="btn sec" onclick="KC.closeModal()">إلغاء</button>');
+  document.querySelectorAll('[data-o]').forEach(function (d) { d.onclick = function () { closeModal(); KC.play(hi, +d.getAttribute('data-o')); }; });
+};
+function flashEmo(e, theirs) { var f = $('#felt'); if (!f) return; var s = document.createElement('div'); s.className = 'emo'; s.textContent = e; s.style.top = theirs ? '8%' : '60%'; s.style.left = (20 + Math.random() * 50) + '%'; f.appendChild(s); setTimeout(function () { s.remove(); }, 2000); }
+KC.emo = function (e) { flashEmo(e, false); if (G && G.tr) G.tr.send({ t: 'emo', e: e }); };
+var EMOS = ['👍', '😂', '😮', '😡', '👏', '🔥'];
+function renderGame() {
+  var v = G.view, app = $('#app');
+  if (!v) { app.innerHTML = '<div class="top"><span class="nm"><b>' + esc(G.status || 'جاري التجهيز...') + '</b></span></div><div class="scroll">' + (G.connectHtml || '') + '<button class="btn sec" data-f="leave">إلغاء</button></div>'; bind(); G.bindConnect && G.bindConnect(); return; }
+  var tb = (CFG.shop.filter(function (x) { return x.id === P.eq.table; })[0] || { css: '#0a4030' }).css;
+  var packEmo = P.owned.indexOf('em_pack') >= 0 ? ['😎', '🤝', '💀', '🙏'] : [];
+  var opp = '<div class="opp ' + (!v.myTurn && !v.over ? 'turn' : '') + '"><div class="av chip" style="font-size:24px">' + (G.oppAv || '🤖') + '</div><div class="pl"><b>' + esc(G.oppName) + '</b><small>' + (G.online ? rankOf(G.oppRating) + ' ' + G.oppRating + ' · ' : '') + 'أوراق مجمعة ' + v.oppCaps + ' · بصرات ' + v.oppBasra + '</small></div><span class="chip">⏱ <span id="tl">' + G.tLeft + '</span></span></div>';
+  var oh = '<div class="oppHand">' + Array(v.oppCount + 1).join(backH('small')) + '</div>';
+  var table = '<div class="felt" id="felt" style="background:' + tb + '">' + (v.table.length ? v.table.map(function (c) { return cardH(c); }).join('') : '<span style="opacity:.5">الأرض فاضية</span>') + '<span class="cnt">🂠 ' + v.deckLeft + '</span>' + (v.log ? '<span class="cnt" style="left:auto;right:8px">' + (v.log.mine ? 'انت' : 'الخصم') + ': ' + E.rname(v.log.card.r) + E.SUITS[v.log.card.s] + (v.log.basra ? ' ⭐ بصرة!' : v.log.took.length ? ' لمّ ' + v.log.took.length : '') + '</span>' : '') + '</div>';
+  var hand = '<div class="myHand">' + v.hand.map(function (c, i) { var cap = v.options && v.options[i] && v.options[i].length; return '<div data-t="' + i + '">' + cardH(c, cap ? 'hl' : '') + '</div>'; }).join('') + '</div>';
+  var me = '<div class="me ' + (v.myTurn ? 'turn' : '') + '"><div class="av chip" style="font-size:24px">' + avEmoji() + '</div><div class="pl"><b>' + esc(P.name || 'أنا') + '</b><small>أوراق مجمعة ' + v.myCaps + ' · بصرات ' + v.myBasra + (v.myTurn ? ' · دورك!' : '') + '</small></div><button class="btn sm sec" data-f="leave">خروج</button></div>';
+  var eb = '<div class="emobar">' + EMOS.concat(packEmo).map(function (e) { return '<span data-e="' + e + '">' + e + '</span>'; }).join('') + '</div>';
+  app.innerHTML = '<div class="game">' + opp + oh + table + hand + eb + me + '</div>';
+  bind();
+  document.querySelectorAll('[data-t]').forEach(function (d) { d.onclick = function () { KC.tapCard(+d.getAttribute('data-t')); }; });
+  document.querySelectorAll('[data-e]').forEach(function (d) { d.onclick = function () { KC.emo(d.getAttribute('data-e')); }; });
+  if (v.over && G.ended !== 'shown') { if (!G.result) endGame(G.oppLeft); G.ended = 'shown'; showResult(v); }
+}
+KC.leave = function () { if (G && G.tr && G.view && !G.view.over) { try { G.tr.send({ t: 'bye' }); } catch (e) {} if (G.online && G.view && !G.view.over) { P.rating = Math.max(100, P.rating - 12); save(); } } if (G && G.tour && !G.finishedRound) { P.tour = null; save(); } stopSession(); closeModal(); render(); };
+
+function expected(a, b) { return 1 / (1 + Math.pow(10, (b - a) / 400)); }
+function endGame(oppLeft) {
+  if (!G || G.paid) return; G.paid = true;
+  var v = G.view || E.view(G.st, G.me), w = oppLeft ? 1 : v.won, R = CFG.rewards;
+  G.result = { won: w, coins: 0, gems: 0, xp: 0, dr: 0, extra: '' };
+  ev('games'); var bonus = boosted() ? 2 : 1;
+  var coins = (w === 1 ? R.win : w === 0 ? R.draw : R.lose) * (G.online ? R.onlineBonus : 1) * bonus + (v.myBasra * R.basra);
+  if (G.mode === 'ai' && G.level === 1) coins *= 0.6; if (G.mode === 'ai' && G.level === 3) coins *= 1.3;
+  if (w === 1) { ev('wins'); P.stats.wins = P.stats.wins; } else if (w === -1) P.stats.losses++;
+  if (G.online) { ev('online'); var e = expected(P.rating, G.oppRating), s = w === 1 ? 1 : w === 0 ? .5 : 0, dr = Math.round(R.k * (s - e)); P.rating = Math.max(100, P.rating + dr); G.result.dr = dr; }
+  if (G.mode === 'ai' && !G.tour) { /* ai grants no rating */ }
+  var xp = w === 1 ? R.xpWin : R.xpLose; P.xp += xp; addCur('coins', coins); G.result.coins = Math.round(coins); G.result.xp = xp;
+  if (G.tour) tourAdvance(w);
+  save();
+}
+function showResult(v) {
+  var r = G.result || {}, t = r.won === 1 ? '🎉 كسبت!' : r.won === 0 ? '🤝 تعادل' : '😔 خسرت';
+  var sc = v.score, row = function (l, a, b) { return '<tr><td>' + l + '</td><td>' + a + '</td><td>' + b + '</td></tr>'; };
+  var tbl = sc ? '<table class="lb"><tr><td></td><td>انت</td><td>الخصم</td></tr>' + row('أوراق', sc[0].count, sc[1].count) + row('بصرات', sc[0].basra, sc[1].basra) + row('أكتر أوراق', sc[0].cards, sc[1].cards) + row('سباتي', sc[0].clubs, sc[1].clubs) + row('أوراق خاصة', sc[0].special, sc[1].special) + row('<b>المجموع</b>', '<b>' + sc[0].total + '</b>', '<b>' + sc[1].total + '</b>') + '</table>' : '<div class="sub">' + (G.oppLeft ? 'الخصم خرج من اللعبة' : '') + '</div>';
+  var again = G.tour ? '<button class="btn" id="rAg">' + (r.won === 1 && G.tourRound < CFG.tournament.rounds.length ? 'الجولة الجاية ▶' : 'تمام') + '</button>' : (G.mode === 'ai' || G.mode === 'local' && G.host) ? '<button class="btn" id="rAg">العب تاني</button>' : '';
+  modal('<div class="h1">' + t + '</div>' + tbl + '<div class="h1" style="font-size:20px">+' + r.coins + ' 🪙 · +' + r.xp + ' خبرة' + (G.online ? ' · ' + (r.dr >= 0 ? '+' : '') + r.dr + ' تصنيف' : '') + '</div>' + (G.tourMsg ? '<div class="card">' + G.tourMsg + '</div>' : '') + again + '<button class="btn sec" id="rHome">الرئيسية</button>');
+  var ag = $('#rAg'); if (ag) ag.onclick = function () { closeModal(); if (G.tour) { var go = r.won === 1 && G.tourRound < CFG.tournament.rounds.length; KC.leaveQuiet(); if (go) KC.tour(); else render(); } else if (G.mode === 'ai') { var lv = G.level; KC.leaveQuiet(); KC.startAI('L' + lv); } else { KC.leaveQuiet(); render(); } };
+  $('#rHome').onclick = function () { closeModal(); KC.leaveQuiet(); render(); };
+}
+KC.leaveQuiet = function () { stopSession(); };
+
+/* ---------- tournament vs AI ---------- */
+KC.tour = function () {
+  if (!P.name) return askName(false); var T = CFG.tournament;
+  if (!P.tour || P.tour.day !== today()) P.tour = { day: today(), round: 1, dead: false };
+  if (P.tour.dead) return toast('خرجت من بطولة النهاردة، تعالى بكرة');
+  if (P.tour.round > T.rounds.length) return toast('كسبت بطولة النهاردة بالفعل 🏆');
+  var rd = P.tour.round, lv = T.rounds[rd - 1];
+  var g = newSession({ mode: 'ai', level: lv, tour: true, tourRound: rd, oppName: 'جولة ' + rd + ': ' + ['', 'سهل', 'متوسط', 'خبير'][lv] + ' 🤖', oppRating: [0, 800, 1050, 1300][lv] });
+  g.st = E.newGame(curRules(false)); g.me = 0; g.host = true; g.localAI = true; sendViews(); save(); render(); aiMaybe();
+};
+function tourAdvance(w) {
+  G.finishedRound = true; var T = CFG.tournament;
+  if (w === 1) { if (P.tour.round >= T.rounds.length) { P.tour.round++; addCur('coins', T.prize.coins); addCur('gems', T.prize.gems); P.stats.tourWins++; G.tourMsg = '🏆 كسبت البطولة! +' + T.prize.coins + ' 🪙 +' + T.prize.gems + ' 💎'; } else { P.tour.round++; G.tourMsg = 'عدّيت للجولة ' + P.tour.round; } }
+  else { P.tour.dead = true; G.tourMsg = 'خرجت من البطولة النهاردة. جرّب بكرة!'; }
+}
+
+/* ---------- online matchmaking ---------- */
+KC.online = function () {
+  if (!P.name) return askName(false);
+  if (!cloud.user) return toast('سجّل دخول بجوجل الأول عشان تلعب أونلاين');
+  var uid = cloud.user.uid;
+  var g = newSession({ mode: 'online', online: true, status: 'بدوّر على خصم قريب من مستواك...', connectHtml: '<div class="card sub">⏳ <span id="wt">0</span> ثانية<br>بنوسّع نطاق البحث تدريجياً</div>' });
+  mqttConnect(function (c) {
+    if (!G || G !== g) { c && c.end(true); return; }
+    if (!c) { g.status = 'السيرفر مش متاح، جرّب تاني'; render(); return; }
+    var seen = {}, t0 = Date.now(), handled = false, q = { c: c };
+    g.q = q;
+    c.subscribe(NS + 'q/basra'); c.subscribe(NS + 'u/' + uid);
+    c.on('message', function (t, m) {
+      if (handled) return; var o; try { o = JSON.parse(m.toString()); } catch (e) { return; }
+      if (t === NS + 'q/basra' && o.uid !== uid) { seen[o.uid] = Object.assign(o, { at: Date.now() }); }
+      else if (t === NS + 'u/' + uid && o.t === 'inv') { handled = true; clearInterval(q.t); joinRoom(c, o.room, 1, o); }
+    });
+    q.t = setInterval(function () {
+      if (handled || G !== g) return; var w = (Date.now() - t0) / 1000; var el = $('#wt'); if (el) el.textContent = Math.floor(w);
+      c.publish(NS + 'q/basra', JSON.stringify({ uid: uid, name: P.name, rating: P.rating, av: avEmoji() }));
+      var range = 120 + w * 25, best = null;
+      Object.keys(seen).forEach(function (k) { var s = seen[k]; if (Date.now() - s.at > 7000) { delete seen[k]; return; } if (Math.abs(s.rating - P.rating) <= range && uid < k) { if (!best || Math.abs(s.rating - P.rating) < Math.abs(best.rating - P.rating)) best = s; } });
+      if (best) { handled = true; clearInterval(q.t); var room = uid8() + uid8(); c.publish(NS + 'u/' + best.uid, JSON.stringify({ t: 'inv', room: room, name: P.name, rating: P.rating, av: avEmoji() })); hostRoom(c, room, best); }
+      if (w > 120) { clearInterval(q.t); KC.leave(); toast('مفيش لاعبين دلوقتي، العب ضد الكمبيوتر أو جرّب تاني'); }
+    }, 2000);
+  });
+  render();
+};
+function hostRoom(c, room, opp) {
+  G.tr = roomTransport(c, room, 0); G.tr.onmsg = netHandler; G.host = true; G.me = 0; G.oppName = opp.name; G.oppRating = opp.rating; G.oppAv = opp.av; G.status = 'لقينا خصم! بنجهز...';
+  setTimeout(function () { if (G && !G.joined) { toast('الخصم مرجعش، بندوّر تاني'); KC.leave(); } }, 9000);
+}
+function joinRoom(c, room, seat, opp) {
+  G.tr = roomTransport(c, room, seat); G.tr.onmsg = netHandler; G.host = false; G.me = 1; G.oppName = opp.name; G.oppRating = opp.rating; G.oppAv = opp.av; G.status = 'لقينا خصم! بنجهز...';
+  G.tr.send({ t: 'join', name: P.name, rating: P.rating, av: avEmoji() });
+  setTimeout(function () { if (G && !G.view) { toast('تعذر الاتصال'); KC.leave(); } }, 12000);
+}
+KC.friend = function () {
+  if (!P.name) return askName(false);
+  modal('<h3>🤝 تحدي صاحبك</h3><button class="btn" id="fMk">اعمل غرفة جديدة</button><label>أو ادخل بكود</label><input id="fCode" maxlength="6" placeholder="كود الغرفة" style="text-transform:uppercase"><button class="btn sec" id="fJn">دخول</button><button class="btn sec" onclick="KC.closeModal()">إلغاء</button>');
+  $('#fMk').onclick = function () { closeModal(); friendRoom(Math.random().toString(36).slice(2, 8).toUpperCase(), 0); };
+  $('#fJn').onclick = function () { var cd = $('#fCode').value.trim().toUpperCase(); if (cd.length < 4) return toast('اكتب الكود'); closeModal(); friendRoom(cd, 1); };
+};
+function friendRoom(code, seat) {
+  var g = newSession({ mode: 'friend', online: false, status: seat ? 'بندخل الغرفة ' + code : 'غرفتك: ' + code, connectHtml: seat ? '' : '<div class="card"><div class="h1">' + code + '</div><div class="sub">ابعت الكود لصاحبك</div><button class="btn" id="shr">مشاركة الكود</button></div>' });
+  g.bindConnect = function () { var b = $('#shr'); if (b) b.onclick = function () { var tx = 'تعالى نلعب بصرة في كوتشينة الدوك! كود الغرفة: ' + code; if (navigator.share) navigator.share({ text: tx }); else { navigator.clipboard && navigator.clipboard.writeText(tx); toast('اتنسخ'); } }; };
+  mqttConnect(function (c) {
+    if (G !== g) { c && c.end(true); return; } if (!c) { g.status = 'السيرفر مش متاح'; render(); return; }
+    g.tr = roomTransport(c, 'f' + code, seat); g.host = seat === 0; g.me = seat; g.tr.onmsg = netHandler;
+    if (seat === 1) g.tr.send({ t: 'join', name: P.name, rating: P.rating, av: avEmoji() });
+  });
+  render();
+}
+
+/* ---------- local wifi/hotspot (WebRTC, manual code exchange) ---------- */
+function packSdp(d) { return btoa(unescape(encodeURIComponent(JSON.stringify({ t: d.type, s: d.sdp })))); }
+function unpackSdp(s) { var o = JSON.parse(decodeURIComponent(escape(atob(s.trim())))); return { type: o.t, sdp: o.s }; }
+function gather(pc) { return new Promise(function (res) { if (pc.iceGatheringState === 'complete') return res(); var f = function () { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', f); res(); } }; pc.addEventListener('icegatheringstatechange', f); setTimeout(res, 3500); }); }
+function dcTransport(dc) { var tr = { onmsg: null }; dc.onmessage = function (e) { try { tr.onmsg && tr.onmsg(JSON.parse(e.data)); } catch (x) {} }; tr.send = function (o) { if (dc.readyState === 'open') dc.send(JSON.stringify(o)); }; tr.close = function () { try { dc.close(); } catch (e) {} }; return tr; }
+KC.local = function () {
+  if (!P.name) return askName(false);
+  modal('<h3>📶 لعب محلي بدون إنترنت</h3><div class="sub" style="text-align:right">1) شغّلوا هوت سبوت في موبايل واحد والتاني يتصل بيه (أو نفس الواي فاي).<br>2) واحد يعمل «مضيف» ويبعت الكود للتاني.<br>3) التاني يلصق الكود ويرجّع كود الرد.</div><button class="btn" id="lH">أنا المضيف</button><button class="btn sec" id="lG">أنا الضيف</button><button class="btn sec" onclick="KC.closeModal()">إلغاء</button>');
+  $('#lH').onclick = localHost; $('#lG').onclick = localGuest;
+};
+function localHost() {
+  closeModal(); var g = newSession({ mode: 'local', status: 'مضيف: جاري تجهيز الكود...' }); g.host = true; g.me = 0;
+  var pc = new RTCPeerConnection({ iceServers: [] }); g.pc = pc; var dc = pc.createDataChannel('kc'); g.tr = dcTransport(dc); g.tr.onmsg = netHandler;
+  dc.onopen = function () { toast('اتصلنا! بنبدأ'); };
+  pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { return gather(pc); }).then(function () {
+    var code = packSdp(pc.localDescription);
+    g.status = 'مضيف'; g.connectHtml = '<div class="card"><b>1) ابعت الكود ده للضيف</b><textarea id="oc" rows="4" readonly>' + code + '</textarea><button class="btn sm" id="cp">نسخ / مشاركة</button></div><div class="card"><b>2) الصق كود الرد هنا</b><textarea id="ac" rows="4"></textarea><button class="btn" id="cn">اتصال</button></div>';
+    g.bindConnect = function () { $('#cp').onclick = function () { if (navigator.share) navigator.share({ text: code }).catch(function () {}); else { $('#oc').select(); document.execCommand('copy'); toast('اتنسخ'); } }; $('#cn').onclick = function () { try { pc.setRemoteDescription(unpackSdp($('#ac').value)).then(function () { g.status = 'بنتصل...'; render(); }).catch(function () { toast('الكود غلط'); }); } catch (e) { toast('الكود غلط'); } }; };
+    render();
+  });
+  render();
+}
+function localGuest() {
+  closeModal(); var g = newSession({ mode: 'local', status: 'ضيف: الصق كود المضيف' }); g.host = false; g.me = 1;
+  var pc = new RTCPeerConnection({ iceServers: [] }); g.pc = pc;
+  pc.ondatachannel = function (e) { g.tr = dcTransport(e.channel); g.tr.onmsg = netHandler; e.channel.onopen = function () { g.tr.send({ t: 'join', name: P.name, rating: P.rating, av: avEmoji() }); }; };
+  g.connectHtml = '<div class="card"><b>1) الصق كود المضيف</b><textarea id="oc" rows="4"></textarea><button class="btn" id="mk">اعمل كود الرد</button></div><div class="card" id="ans"></div>';
+  g.bindConnect = function () { $('#mk').onclick = function () { try { var off = unpackSdp($('#oc').value); } catch (e) { return toast('الكود غلط'); } pc.setRemoteDescription(off).then(function () { return pc.createAnswer(); }).then(function (a) { return pc.setLocalDescription(a); }).then(function () { return gather(pc); }).then(function () { var code = packSdp(pc.localDescription); $('#ans').innerHTML = '<b>2) ابعت الكود ده للمضيف</b><textarea id="ac" rows="4" readonly>' + code + '</textarea><button class="btn sm" id="cp2">نسخ / مشاركة</button>'; $('#cp2').onclick = function () { if (navigator.share) navigator.share({ text: code }).catch(function () {}); else { $('#ac').select(); document.execCommand('copy'); toast('اتنسخ'); } }; }).catch(function () { toast('الكود غلط'); }); }; };
+  render();
+}
+
+/* ---------- 21 (blackjack-style) ---------- */
+function bjVal(h) { var s = 0, a = 0; h.forEach(function (c) { s += c.r === 1 ? 11 : Math.min(c.r, 10); if (c.r === 1) a++; }); while (s > 21 && a) { s -= 10; a--; } return s; }
+KC.g21 = function () {
+  var bet = 0, d, pl, dl, done;
+  function draw() { return d.pop(); }
+  function ui(msg) {
+    var pv = bjVal(pl); var showAll = done;
+    modal('<h3>🎴 واحد وعشرين</h3><div class="sub">رصيدك: ' + P.coins + ' 🪙</div>' + (bet ? '<div class="card"><b>الديلر ' + (showAll ? bjVal(dl) : '?') + '</b><div class="row">' + dl.map(function (c, i) { return (i === 0 && !showAll) ? backH('small') : cardH(c, 'small'); }).join('') + '</div></div><div class="card"><b>انت ' + pv + '</b><div class="row" style="flex-wrap:wrap">' + pl.map(function (c) { return cardH(c, 'small'); }).join('') + '</div></div>' + (msg ? '<div class="h1" style="font-size:20px">' + msg + '</div>' : '') + (done ? '<button class="btn" id="bAg">دور جديد</button>' : '<div class="row"><button class="btn" id="bH">سحب</button><button class="btn sec" id="bS">وقف</button></div>') : '<label>الرهان</label><div class="row"><button class="btn sm sec" data-b="10">10</button><button class="btn sm sec" data-b="50">50</button><button class="btn sm sec" data-b="100">100</button><button class="btn sm sec" data-b="250">250</button></div>') + '<button class="btn sec" id="bX">خروج</button>');
+    var q = function (id, f) { var e = $(id); if (e) e.onclick = f; };
+    document.querySelectorAll('[data-b]').forEach(function (b) { b.onclick = function () { var x = +b.getAttribute('data-b'); if (P.coins < x) return toast('رصيدك مش كفاية'); bet = x; addCur('coins', -x); d = E.shuffle(E.newDeck()); pl = [draw(), draw()]; dl = [draw(), draw()]; done = false; if (bjVal(pl) === 21) return fin('بلاك جاك! 🔥', 2.5); ui(); }; });
+    q('#bH', function () { pl.push(draw()); if (bjVal(pl) > 21) return fin('عديت 21 😔', 0); if (bjVal(pl) === 21) return stand(); ui(); }); q('#bS', stand); q('#bAg', function () { bet = 0; ui(); }); q('#bX', function () { closeModal(); render(); });
+  }
+  function stand() { while (bjVal(dl) < 17) dl.push(draw()); var a = bjVal(pl), b = bjVal(dl); if (b > 21 || a > b) fin('كسبت! 🎉', 2); else if (a === b) fin('تعادل', 1); else fin('الديلر كسب', 0); }
+  function fin(m, mult) { done = true; var win = Math.round(bet * mult); addCur('coins', win); ev('games'); if (mult >= 2) { ev('w21'); P.xp += 10; } else P.xp += 3; save(); ui(m + (mult > 1 ? ' +' + (win - bet) + ' 🪙' : '')); }
+  ui();
+};
+/* ---------- higher / lower ---------- */
+KC.hilo = function () {
+  var d, cur, streak, pot; function start() { d = E.shuffle(E.newDeck()); cur = d.pop(); streak = 0; pot = 0; ui(); }
+  function ui(msg) {
+    modal('<h3>📈 أعلى ولا أقل</h3><div class="sub">خمّن الورقة الجاية. كل إجابة صح تزوّد الجايزة. اسحب الكاش قبل ما تغلط!</div><div class="row" style="justify-content:center">' + cardH(cur) + '</div><div class="h1" style="font-size:20px">سلسلة ' + streak + ' · الجايزة ' + pot + ' 🪙</div>' + (msg ? '<div class="sub">' + msg + '</div>' : '') + '<div class="row"><button class="btn" id="hH">⬆ أعلى</button><button class="btn" id="hL">⬇ أقل</button></div><button class="btn sec" id="hC" ' + (pot ? '' : 'disabled') + '>سحب الجايزة</button><button class="btn sec" id="hX">خروج</button>');
+    $('#hH').onclick = function () { g(1); }; $('#hL').onclick = function () { g(-1); }; $('#hC').onclick = function () { addCur('coins', pot); ev('games'); P.xp += 5; P.stats.best21 = P.stats.best21; save(); ui('اتسحب ' + pot + ' 🪙'); pot = 0; streak = 0; }; $('#hX').onclick = function () { if (pot) addCur('coins', pot), save(); closeModal(); render(); };
+  }
+  function g(dir) { var n = d.pop(); if (!n) { return start(); } var ok = dir > 0 ? n.r >= cur.r : n.r <= cur.r; if (n.r === cur.r) ok = true; cur = n; if (ok) { streak++; pot = Math.round(10 * Math.pow(1.6, streak)); ui('صح! 👏'); } else { pot = 0; streak = 0; ev('games'); save(); ui('غلط 😔'); } }
+  start();
+};
+
+/* ---------- admin ---------- */
+KC.admin = function () {
+  if (!isOwner()) return;
+  modal('<h3>🛠️ لوحة المدير</h3><div id="ast" class="sub">جاري التحميل...</div><label>إعدادات الاقتصاد والمتجر (JSON)</label><textarea id="acfg" rows="10" style="font-size:11px;direction:ltr"></textarea><button class="btn" id="aSv">حفظ الإعدادات للكل</button><label>منح عملات للاعب (اسم المستخدم / كمية / نوع)</label><input id="gU" placeholder="اسم المستخدم"><input id="gN" type="number" placeholder="الكمية"><select id="gC"><option value="coins">عملات</option><option value="gems">جواهر</option></select><button class="btn sec" id="aGr">منح</button><button class="btn sec" onclick="KC.closeModal()">إغلاق</button>');
+  var o = { rewards: CFG.rewards, backUnlockLevel: CFG.backUnlockLevel, adReward: CFG.adReward, adDaily: CFG.adDaily, adLink: CFG.adLink, adScript: CFG.adScript, news: CFG.news, rules: CFG.rules, tournament: CFG.tournament, shop: CFG.shop.filter(function (x) { return !(x.img && x.img.indexOf('data:') === 0); }), challenges: CFG.challenges };
+  $('#acfg').value = JSON.stringify(o, null, 1);
+  cloud.db.collection('kc_users').limit(1000).get().then(function (q) { var n = 0, coins = 0, gems = 0, on = 0; q.forEach(function (d) { var x = d.data(); n++; coins += x.coins | 0; gems += x.gems | 0; if (Date.now() - (x.updated || 0) < 864e5) on++; }); $('#ast').innerHTML = 'لاعبين: <b>' + n + '</b> · نشطين 24 ساعة: <b>' + on + '</b><br>إجمالي العملات: ' + coins + ' · الجواهر: ' + gems; }).catch(function () { $('#ast').textContent = 'تعذر تحميل الإحصائيات (قواعد Firestore)'; });
+  $('#aSv').onclick = function () { try { var c = JSON.parse($('#acfg').value); cloud.db.collection('kc_config').doc('main').set(c).then(function () { mergeCfg(c); toast('اتحفظ للكل ✅'); }).catch(function () { toast('رفض الحفظ، راجع قواعد Firestore'); }); } catch (e) { toast('JSON غلط'); } };
+  $('#aGr').onclick = function () { var n = $('#gU').value.trim().toLowerCase(), k = +$('#gN').value, c = $('#gC').value; if (!n || !k) return; cloud.db.collection('kc_names').doc(n).get().then(function (s) { if (!s.exists) return toast('مفيش لاعب بالاسم ده'); var u = {}; u[c] = firebase.firestore.FieldValue.increment(k); return cloud.db.collection('kc_users').doc(s.data().uid).update(u).then(function () { toast('تم المنح'); }); }).catch(function () { toast('فشل'); }); };
+};
+
+/* ---------- boot ---------- */
+KC.startup = function () {
+  loadLocal(); render(); initCloud();
+  if (!P.name) setTimeout(function () { if (!P.name && !$('#modal').classList.contains('on')) askName(false); }, 600);
+  else loginBonus();
+  if (CFG.adScript) { var s = document.createElement('script'); s.src = CFG.adScript; s.async = true; document.head.appendChild(s); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+};
+// expose for data-f handlers
+['online', 'local', 'friend', 'tour', 'g21', 'hilo', 'spin', 'ad', 'lb', 'rules', 'name'].forEach(function () {});
+fetch('backs.json').then(function (r) { return r.json(); }).then(function (b) { window.KC_BACKS = b; b.forEach(function (x) { if (!CFG.shop.some(function (y) { return y.id === x.id; })) CFG.shop.push(x); }); if (!G) render(); }).catch(function () {});
+KC.startup();
+window.__KC = { P: function () { return P; }, G: function () { return G; }, E: E };
+})();
+</script>
+</body>
+</html>
