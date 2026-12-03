@@ -259,7 +259,7 @@ var NS = 'kotcheena/v1/';
 /* ---------- default config (admin can override in cloud) ---------- */
 var CFG0 = {
   rewards: { win: 60, lose: 15, draw: 30, xpWin: 40, xpLose: 12, basra: 8, onlineBonus: 1.5, k: 24 },
-  backUnlockLevel: 5, startCoins: 500, startGems: 5, adReward: 25, adDaily: 6, adLink: 'https://uplcm.com/4/12410427', adScript: '',
+  backUnlockLevel: 5, startCoins: 500, startGems: 5, adReward: 25, adDaily: 15, adLink: 'https://uplcm.com/4/12410427', adScript: '',
   rules: E.DEFAULT_RULES,
   shop: [
     { id: 'back_blue', t: 'back', n: 'أزرق كلاسيك', p: 0, c: 'coins', css: 'linear-gradient(135deg,#1d4ed8,#0b1f5c)' },
@@ -590,7 +590,7 @@ function renderGame() {
   document.querySelectorAll('[data-e]').forEach(function (d) { d.onclick = function () { KC.emo(d.getAttribute('data-e')); }; });
   if (v.over && G.ended !== 'shown') { if (!G.result) endGame(G.oppLeft); G.ended = 'shown'; showResult(v); }
 }
-KC.leave = function () { if (G && G.tr && G.view && !G.view.over) { try { G.tr.send({ t: 'bye' }); } catch (e) {} if (G.online && G.view && !G.view.over) { P.rating = Math.max(100, P.rating - 12); save(); } } if (G && G.tour && !G.finishedRound) { P.tour = null; save(); } stopSession(); closeModal(); render(); };
+KC.leave = function () { if (G && G.tr && G.view && !G.view.over) { try { G.tr.send({ t: 'bye' }); } catch (e) {} if (G.online && G.view && !G.view.over) { P.rating = Math.max(100, P.rating - 12); save(); } } if (G && G.tour && !G.finishedRound) { P.tour = null; save(); } var wasM = !!G; stopSession(); closeModal(); render(); if (wasM) setTimeout(function () { KC.adBreak('menu'); }, 700); };
 
 function expected(a, b) { return 1 / (1 + Math.pow(10, (b - a) / 400)); }
 function endGame(oppLeft) {
@@ -607,18 +607,34 @@ function endGame(oppLeft) {
   if (G.tour) tourAdvance(w);
   save();
 }
-KC.adBreak = function () {
-  if (isOwner() || !CFG.adLink) return;
-  modal('<h3>🙏 استراحة صغيرة</h3><div class="sub" style="text-align:right">بعد كل ماتش بنطلب منك تدعم اللعبة بإعلان واحد (بتاخد ' + CFG.adReward + ' عملة). مش هيفتح حاجة لوحده ومش هيظهر وسط اللعب. لو مش دلوقتي دوس تخطي.</div><button class="btn" data-f="adGo">افتح الإعلان</button><button class="btn sec" onclick="KC.closeModal()">تخطي</button>'); bind();
+var adLast = 0, adHist = [];
+function inMatch() { return !!(G && G.active && G.view && !G.view.over); }
+function adAllowed(force) {
+  if (isOwner() || !CFG.adLink || inMatch() || $('#modal').classList.contains('on')) return false;
+  var n = Date.now(); adHist = adHist.filter(function (t) { return n - t < 3600000; });
+  if (adHist.length >= (CFG.adMaxHour || 12)) return false;
+  if (!force && n - adLast < (CFG.adGapSec || 60) * 1000) return false;
+  return true;
+}
+KC.adBreak = function (why, next) {
+  if (typeof why !== 'string') why = 'end';
+  if (!adAllowed(why === 'end')) { if (next) next(); return; }
+  adLast = Date.now(); adHist.push(adLast); loadAds();
+  var msg = why === 'pre' ? 'قبل الماتش الجاي' : why === 'open' ? 'أهلا بيك' : 'استراحة';
+  window.KCnext = function () { closeModal(); if (next) next(); };
+  var left = Math.max(0, CFG.adDaily - P.adsCnt);
+  modal('<h3>🙏 ' + msg + '</h3><div class="sub" style="text-align:right">ادعم اللعبة بإعلان واحد ' + (left ? '(بتاخد ' + CFG.adReward + ' عملة)' : '') + '. مش هيفتح حاجة لوحده ومش هيظهر وسط اللعب. لو مش دلوقتي دوس تخطي.</div><button class="btn" id="adYes">افتح الإعلان</button><button class="btn sec" id="adNo">تخطي</button>');
+  $('#adYes').onclick = function () { closeModal(); KC.adGo(); if (next) next(); };
+  $('#adNo').onclick = window.KCnext;
 };
-function showResult(v) { if (!isOwner() && CFG.adLink) { loadAds(); setTimeout(KC.adBreak, 2500); } snd(v.won === 1 ? 'win' : v.won === -1 ? 'lose' : 'tap');
+function showResult(v) { if (!isOwner() && CFG.adLink) { loadAds(); setTimeout(function () { KC.adBreak('end'); }, 2500); } snd(v.won === 1 ? 'win' : v.won === -1 ? 'lose' : 'tap');
   var r = G.result || {}, t = r.won === 1 ? '🎉 كسبت!' : r.won === 0 ? '🤝 تعادل' : '😔 خسرت';
   var sc = v.score, row = function (l, a, b) { return '<tr><td>' + l + '</td><td>' + a + '</td><td>' + b + '</td></tr>'; };
   var tbl = sc ? '<table class="lb"><tr><td></td><td>انت</td><td>الخصم</td></tr>' + row('أوراق', sc[0].count, sc[1].count) + row('بصرات', sc[0].basra, sc[1].basra) + row('أكتر أوراق', sc[0].cards, sc[1].cards) + row('سباتي', sc[0].clubs, sc[1].clubs) + row('أوراق خاصة', sc[0].special, sc[1].special) + row('<b>المجموع</b>', '<b>' + sc[0].total + '</b>', '<b>' + sc[1].total + '</b>') + '</table>' : '<div class="sub">' + (G.oppLeft ? 'الخصم خرج من اللعبة' : '') + '</div>';
   var again = G.tour ? '<button class="btn" id="rAg">' + (r.won === 1 && G.tourRound < CFG.tournament.rounds.length ? 'الجولة الجاية ▶' : 'تمام') + '</button>' : (G.mode === 'ai' || G.mode === 'local' && G.host) ? '<button class="btn" id="rAg">العب تاني</button>' : '';
   modal('<div class="h1">' + t + '</div>' + tbl + '<div class="h1" style="font-size:20px">+' + r.coins + ' 🪙 · +' + r.xp + ' خبرة' + (G.online ? ' · ' + (r.dr >= 0 ? '+' : '') + r.dr + ' تصنيف' : '') + '</div>' + (G.tourMsg ? '<div class="card">' + G.tourMsg + '</div>' : '') + again + '<button class="btn sec" id="rHome">الرئيسية</button>');
-  var ag = $('#rAg'); if (ag) ag.onclick = function () { closeModal(); if (G.tour) { var go = r.won === 1 && G.tourRound < CFG.tournament.rounds.length; KC.leaveQuiet(); if (go) KC.tour(); else render(); } else if (G.mode === 'ai') { var lv = G.level; KC.leaveQuiet(); KC.startAI('L' + lv); } else { KC.leaveQuiet(); render(); } };
-  $('#rHome').onclick = function () { closeModal(); KC.leaveQuiet(); render(); };
+  var ag = $('#rAg'); if (ag) ag.onclick = function () { closeModal(); if (G.tour) { var go = r.won === 1 && G.tourRound < CFG.tournament.rounds.length; KC.leaveQuiet(); if (go) KC.tour(); else render(); } else if (G.mode === 'ai') { var lv = G.level; KC.leaveQuiet(); render(); KC.adBreak('pre', function () { KC.startAI('L' + lv); }); } else { KC.leaveQuiet(); render(); } };
+  $('#rHome').onclick = function () { closeModal(); KC.leaveQuiet(); render(); setTimeout(function () { KC.adBreak('menu'); }, 700); };
 }
 KC.leaveQuiet = function () { stopSession(); };
 
@@ -872,6 +888,7 @@ KC.startup = function () {
   loadLocal(); render(); initCloud();
   if (!P.name) setTimeout(function () { if (!P.name && !$('#modal').classList.contains('on')) askName(false); }, 600);
   else loginBonus();
+  if (!isOwner()) setTimeout(function () { if (P.name) KC.adBreak('open'); }, 6000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 };
 // expose for data-f handlers
