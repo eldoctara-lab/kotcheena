@@ -411,7 +411,7 @@ function pHome() {
   h += '<button class="btn" data-f="how">❓ إزاي ألعب؟ (خطوة خطوة)</button><button class="btn sec" data-f="dict">📖 قاموس الكلمات</button>';
   if (cloud.ok && !cloud.user) h += '<button class="btn sec" data-f="signin">سجّل دخول بجوجل (للأونلاين والحفظ السحابي)</button>';
   h += '<div class="grid"><div class="tile" data-f="startAI,1"><span class="ic">🤖</span>ضد الكمبيوتر<small>سهل / متوسط / صعب</small></div><div class="tile" data-f="online"><span class="ic">🌍</span>أونلاين عالمي<small>مطابقة بالمستوى</small></div><div class="tile" data-f="local"><span class="ic">📶</span>واي فاي / هوت سبوت<small>من غير إنترنت</small></div><div class="tile" data-f="friend"><span class="ic">🤝</span>تحدي صاحبك<small>بكود غرفة</small></div><div class="tile" data-f="tour"><span class="ic">🏆</span>' + esc(CFG.tournament.name) + '<small>جايزة ' + CFG.tournament.prize.coins + ' 🪙 + ' + CFG.tournament.prize.gems + ' 💎</small></div><div class="tile" data-f="g21"><span class="ic">🎴</span>واحد وعشرين<small>راهن بعملاتك</small></div><div class="tile" data-f="hilo"><span class="ic">📈</span>أعلى ولا أقل<small>سلسلة وكاش أوت</small></div><div class="tile" data-f="spin"><span class="ic">🎡</span>عجلة الحظ<small>لفة يومية مجانية</small></div></div>';
-  if (CFG.adLink && !isOwner()) h += '<button class="btn sec" data-f="ad">📺 اختياري: شاهد إعلان واكسب ' + CFG.adReward + ' 🪙 (' + (CFG.adDaily - P.adsCnt) + ' متبقي)</button>';
+  if (CFG.adLink) h += '<button class="btn sec" data-f="ad">📺 اختياري: شاهد إعلان واكسب ' + CFG.adReward + ' 🪙 (' + (CFG.adDaily - P.adsCnt) + ' متبقي)</button>';
   h += '<div class="card"><b>🎯 قواعد البصرة</b><div class="sub" style="text-align:right">اضرب ورقة تساوي ورقة على الأرض أو مجموع أوراق. الولد (J) يلم كل الأرض و٧♦ كمان. البصرة = تنضف الأرض (+10، والولد +30). الأكتر أوراق +30، الأكتر سباتي +7، ١٠♦ +3، ٢♣ +2، كل آص +1. تقدر تعدل القواعد من «أنا ← القواعد».</div></div>';
   return h;
 }
@@ -498,11 +498,11 @@ KC.spin = function () {
   setTimeout(function () { $('#wt').innerHTML = 'كسبت ' + prizes[i][0] + (prizes[i][1] === 'gems' ? ' 💎' : ' 🪙') + '!<br><button class="btn" onclick="KC.closeModal()">تمام</button>'; render(); }, 2100);
 };
 KC.ad = function () {
-  if (isOwner() || !CFG.adLink) return;
+  if (!CFG.adLink) return;
   modal('<h3>إعلان اختياري</h3><div class="sub" style="text-align:right">ده اختياري تماما. لو فتحت الإعلان وفضلت فيه حوالي ١٢ ثانية وبعدين رجعت للعبة، هتاخد ' + CFG.adReward + ' عملة. لو مش عايز، دوس إلغاء ومفيش حاجة هتحصل.</div><button class="btn" data-f="adGo">افتح الإعلان</button><button class="btn sec" onclick="KC.closeModal()">إلغاء</button>'); bind();
 };
 KC.adGo = function () {
-  closeModal(); if (isOwner() || !CFG.adLink) return; if (P.adsCnt >= CFG.adDaily) return toast('خلصت إعلانات النهاردة');
+  closeModal(); if (!CFG.adLink) return; if (P.adsCnt >= CFG.adDaily) return toast('خلصت إعلانات النهاردة');
   var t0 = Date.now(); window.open(CFG.adLink, '_blank');
   var h = function () { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', h); if (Date.now() - t0 >= 12000) { P.adsCnt++; addCur('coins', CFG.adReward); save(); toast('+' + CFG.adReward + ' 🪙 شكراً لدعمك'); render(); } else toast('لازم تفضل شوية على الإعلان'); } };
   document.addEventListener('visibilitychange', h);
@@ -845,10 +845,18 @@ function privUploadUI() {
     }; img.src = URL.createObjectURL(file);
   };
 }
+function ownerCoinsUI() {
+  var box = $('#modalBox'); if (!box || $('#ocB')) return;
+  var d = document.createElement('div'); d.className = 'card';
+  d.innerHTML = '<b>💰 كوينز مجانا ليك (بدون إعلانات)</b><div class="sub" style="text-align:right">بتضيف لحسابك انت بس. الإعلانات للاعبين التانيين.</div><div class="row"><input id="ocN" type="number" value="1000" style="max-width:110px"><button class="btn sm" id="ocB">🪙 كوينز</button><button class="btn sm sec" id="ocG">💎 جواهر</button></div>';
+  box.appendChild(d);
+  $('#ocB').onclick = function () { var n = Math.max(1, Math.min(1e6, +$('#ocN').value || 0)); addCur('coins', n); save(); try { cloudSave(); } catch (e) {} toast('+' + n + ' 🪙'); };
+  $('#ocG').onclick = function () { var n = Math.max(1, Math.min(1e4, +$('#ocN').value || 0)); addCur('gems', n); save(); try { cloudSave(); } catch (e) {} toast('+' + n + ' 💎'); };
+}
 /* ---------- admin ---------- */
 KC.admin = function () {
   if (!isOwner()) return;
-  setTimeout(privUploadUI, 50);
+  setTimeout(privUploadUI, 50); setTimeout(ownerCoinsUI, 60);
   modal('<h3>🛠️ لوحة المدير</h3><div id="ast" class="sub">جاري التحميل...</div><label>إعدادات الاقتصاد والمتجر (JSON)</label><textarea id="acfg" rows="10" style="font-size:11px;direction:ltr"></textarea><button class="btn" id="aSv">حفظ الإعدادات للكل</button><label>منح عملات للاعب (اسم المستخدم / كمية / نوع)</label><input id="gU" placeholder="اسم المستخدم"><input id="gN" type="number" placeholder="الكمية"><select id="gC"><option value="coins">عملات</option><option value="gems">جواهر</option></select><button class="btn sec" id="aGr">منح</button><button class="btn sec" onclick="KC.closeModal()">إغلاق</button>');
   var o = { rewards: CFG.rewards, backUnlockLevel: CFG.backUnlockLevel, adReward: CFG.adReward, adDaily: CFG.adDaily, adLink: CFG.adLink, adScript: CFG.adScript, news: CFG.news, rules: CFG.rules, tournament: CFG.tournament, shop: CFG.shop.filter(function (x) { return !(x.img && x.img.indexOf('data:') === 0); }), challenges: CFG.challenges };
   $('#acfg').value = JSON.stringify(o, null, 1);
