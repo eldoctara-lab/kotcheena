@@ -620,12 +620,11 @@ KC.adBreak = function (why, next) {
   if (typeof why !== 'string') why = 'end';
   if (!adAllowed(why === 'end')) { if (next) next(); return; }
   adLast = Date.now(); adHist.push(adLast); loadAds();
-  var msg = why === 'pre' ? 'قبل الماتش الجاي' : why === 'open' ? 'أهلا بيك' : 'استراحة';
-  window.KCnext = function () { closeModal(); if (next) next(); };
-  var left = Math.max(0, CFG.adDaily - P.adsCnt);
-  modal('<h3>🙏 ' + msg + '</h3><div class="sub" style="text-align:right">ادعم اللعبة بإعلان واحد ' + (left ? '(بتاخد ' + CFG.adReward + ' عملة)' : '') + '. مش هيفتح حاجة لوحده ومش هيظهر وسط اللعب. لو مش دلوقتي دوس تخطي.</div><button class="btn" id="adYes">افتح الإعلان</button><button class="btn sec" id="adNo">تخطي</button>');
-  $('#adYes').onclick = function () { closeModal(); KC.adGo(); if (next) next(); };
-  $('#adNo').onclick = window.KCnext;
+  try {
+    var old = document.getElementById('kcVig'); if (old) old.remove();
+    var v = document.createElement('script'); v.id = 'kcVig'; v.dataset.zone = CFG.adVigZone || '12411038'; v.src = 'https://n6wxm.com/vignette.min.js'; document.body.appendChild(v);
+  } catch (e) {}
+  if (next) next();
 };
 function showResult(v) { if (!isOwner() && CFG.adLink) { loadAds(); setTimeout(function () { KC.adBreak('end'); }, 2500); } snd(v.won === 1 ? 'win' : v.won === -1 ? 'lose' : 'tap');
   var r = G.result || {}, t = r.won === 1 ? '🎉 كسبت!' : r.won === 0 ? '🤝 تعادل' : '😔 خسرت';
