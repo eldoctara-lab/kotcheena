@@ -59,6 +59,19 @@ label{font-size:13px;opacity:.85;display:block;margin:8px 0 3px}
 .item .pc.back{width:46px;height:66px}
 .rank{font-size:12px}.lb td{padding:5px 6px;font-size:14px}table{width:100%;border-collapse:collapse}
 .wheel{font-size:64px;text-align:center;transition:transform 2s cubic-bezier(.1,.7,.2,1)}
+.fly{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%)}
+.fly .pc{width:58px;height:84px}
+.pc.land{animation:landIn .22s ease-out .3s backwards}
+@keyframes landIn{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}
+.myHand.dealt .pc{animation:dealIn .35s cubic-bezier(.2,.8,.3,1) backwards}
+.myHand.dealt>div:nth-child(2) .pc{animation-delay:.08s}.myHand.dealt>div:nth-child(3) .pc{animation-delay:.16s}.myHand.dealt>div:nth-child(4) .pc{animation-delay:.24s}
+@keyframes dealIn{from{opacity:0;transform:translateY(-220px) rotate(-25deg) scale(.6)}to{opacity:1;transform:none}}
+.myHand>div{transition:transform .15s}.myHand>div:active{transform:translateY(-14px) scale(1.05)}
+.myHand .pc.hl{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34d99;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px #ffd34d,0 0 24px #ffd34d}}
+.basraFx{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:70;font-size:30px;font-weight:900;color:#ffd34d;text-shadow:0 3px 12px #000;animation:bz 1.5s ease-out forwards;pointer-events:none;white-space:nowrap}
+@keyframes bz{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-120%) scale(1);opacity:0}}
+.rulebar{font-size:12px;text-align:center;background:#0006;border-radius:10px;padding:5px 8px;margin:2px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -334,6 +347,7 @@ function initCloud() {
   } catch (e) { console.warn(e); }
 }
 function afterLogin(u) {
+  setTimeout(loadPrivate, 600);
   cloud.db.collection('kc_users').doc(u.uid).get().then(function (s) {
     if (s.exists) { var d = s.data(); var local = P; P = Object.assign(defProfile(), d); P.stats = Object.assign(defProfile().stats, d.stats); dayRoll(); if (local.name && !d.name) P.name = local.name; localStorage.setItem('kc_profile', JSON.stringify(P)); loginBonus(); render(); }
     else { if (!P.name) { askName(true); } else claimName(P.name, function (ok) { if (ok) { cloudSave(); render(); } else askName(true); }); }
@@ -392,6 +406,7 @@ function bind() { var fns = document.querySelectorAll('[data-f]'); fns.forEach(f
 function pHome() {
   var h = '<div class="h1">♠ كوتشينة الدوك ♥</div><div class="sub">' + esc(CFG.news) + '</div>';
   if (!P.name) h += '<button class="btn" data-f="name">اختار اسم المستخدم</button>';
+  h += '<button class="btn" data-f="how">❓ إزاي ألعب؟ (خطوة خطوة)</button><button class="btn sec" data-f="dict">📖 قاموس الكلمات</button>';
   if (cloud.ok && !cloud.user) h += '<button class="btn sec" data-f="signin">سجّل دخول بجوجل (للأونلاين والحفظ السحابي)</button>';
   h += '<div class="grid"><div class="tile" data-f="startAI,1"><span class="ic">🤖</span>ضد الكمبيوتر<small>سهل / متوسط / صعب</small></div><div class="tile" data-f="online"><span class="ic">🌍</span>أونلاين عالمي<small>مطابقة بالمستوى</small></div><div class="tile" data-f="local"><span class="ic">📶</span>واي فاي / هوت سبوت<small>من غير إنترنت</small></div><div class="tile" data-f="friend"><span class="ic">🤝</span>تحدي صاحبك<small>بكود غرفة</small></div><div class="tile" data-f="tour"><span class="ic">🏆</span>' + esc(CFG.tournament.name) + '<small>جايزة ' + CFG.tournament.prize.coins + ' 🪙 + ' + CFG.tournament.prize.gems + ' 💎</small></div><div class="tile" data-f="g21"><span class="ic">🎴</span>واحد وعشرين<small>راهن بعملاتك</small></div><div class="tile" data-f="hilo"><span class="ic">📈</span>أعلى ولا أقل<small>سلسلة وكاش أوت</small></div><div class="tile" data-f="spin"><span class="ic">🎡</span>عجلة الحظ<small>لفة يومية مجانية</small></div></div>';
   if (CFG.adLink) h += '<button class="btn sec" data-f="ad">📺 شاهد إعلان واكسب ' + CFG.adReward + ' 🪙 (' + (CFG.adDaily - P.adsCnt) + ' متبقي)</button>';
@@ -453,6 +468,7 @@ KC.buy = function (id) {
 function pMe() {
   var s = P.stats, h = '<div class="h1">ملفي</div>';
   h += '<div class="card"><b>' + esc(P.name || 'ضيف') + '</b> ' + (cloud.user ? '<small>(' + esc(cloud.user.email) + ')</small>' : '<small>(غير مسجل)</small>') + '<div class="sub" style="text-align:right">مستوى ' + LV(P.xp) + ' · ' + rankOf(P.rating) + ' (' + P.rating + ')<br>لعب ' + s.games + ' · فوز ' + s.wins + ' · بصرات ' + s.basras + ' · أونلاين ' + s.online + '<br>أطول سلسلة دخول: ' + P.login.streak + ' يوم</div></div>';
+  h += '<button class="btn sec" data-f="mute">' + (P.mute ? '🔇 الصوت مقفول (دوس تفتح)' : '🔊 الصوت شغال (دوس تقفل)') + '</button><button class="btn sec" data-f="how">❓ إزاي ألعب؟</button>';
   h += '<button class="btn sec" data-f="name">تغيير اسم المستخدم</button><button class="btn sec" data-f="rules">⚙️ قواعد اللعب (تخصيص كامل)</button>';
   h += cloud.user ? '<button class="btn sec" data-f="signout">تسجيل خروج</button>' : '<button class="btn" data-f="signin">تسجيل دخول بجوجل</button>';
   if (isOwner()) h += '<button class="btn red" data-f="admin">🛠️ لوحة المدير</button>';
@@ -535,7 +551,7 @@ function avEmoji() { return (CFG.shop.filter(function (x) { return x.id === P.eq
 function startTimer() { clearInterval(G.timer); G.tLeft = (CFG.rules.turnSeconds) || 25; G.timer = setInterval(function () { if (!G) return; G.tLeft--; var el = $('#tl'); if (el) el.textContent = G.tLeft > 0 ? G.tLeft : 0; if (G.tLeft <= 0 && G.view && G.view.myTurn && !G.view.over) { autoPlay(); } }, 1000); }
 function autoPlay() { var v = G.view; var m = E.chooseAI({ hands: [v.hand, []], table: v.table, caps: [[], []], rules: v.rules, deck: [] }, 0, 1); G.tLeft = 25; KC.play(m.hi, m.oi); }
 KC.play = function (hi, oi) {
-  if (!G || !G.view || !G.view.myTurn) return; G.sel = -1;
+  if (!G || !G.view || !G.view.myTurn) return; G.sel = -1; try { var _e = document.querySelector('[data-t="' + hi + '"]'); G.fromRect = _e ? _e.getBoundingClientRect() : null; } catch (e) {}
   if (G.host) doMove(G.me, hi, oi); else { G.tr.send({ t: 'mv', hi: hi, oi: oi }); G.view.myTurn = false; render(); }
 };
 KC.tapCard = function (hi) {
@@ -557,12 +573,13 @@ function renderGame() {
   var packEmo = P.owned.indexOf('em_pack') >= 0 ? ['😎', '🤝', '💀', '🙏'] : [];
   var opp = '<div class="opp ' + (!v.myTurn && !v.over ? 'turn' : '') + '"><div class="av chip" style="font-size:24px">' + (G.oppAv || '🤖') + '</div><div class="pl"><b>' + esc(G.oppName) + '</b><small>' + (G.online ? rankOf(G.oppRating) + ' ' + G.oppRating + ' · ' : '') + 'أوراق مجمعة ' + v.oppCaps + ' · بصرات ' + v.oppBasra + '</small></div><span class="chip">⏱ <span id="tl">' + G.tLeft + '</span></span></div>';
   var oh = '<div class="oppHand">' + Array(v.oppCount + 1).join(backH('small')) + '</div>';
-  var table = '<div class="felt" id="felt" style="background:' + tb + '">' + (v.table.length ? v.table.map(function (c) { return cardH(c); }).join('') : '<span style="opacity:.5">الأرض فاضية</span>') + '<span class="cnt">🂠 ' + v.deckLeft + '</span>' + (v.log ? '<span class="cnt" style="left:auto;right:8px">' + (v.log.mine ? 'انت' : 'الخصم') + ': ' + E.rname(v.log.card.r) + E.SUITS[v.log.card.s] + (v.log.basra ? ' ⭐ بصرة!' : v.log.took.length ? ' لمّ ' + v.log.took.length : '') + '</span>' : '') + '</div>';
-  var hand = '<div class="myHand">' + v.hand.map(function (c, i) { var cap = v.options && v.options[i] && v.options[i].length; return '<div data-t="' + i + '">' + cardH(c, cap ? 'hl' : '') + '</div>'; }).join('') + '</div>';
+  var table = '<div class="felt" id="felt" style="background:' + tb + '">' + (v.table.length ? v.table.map(function (c) { return cardH(c, (v.log && !(v.log.took && v.log.took.length) && c.r === v.log.card.r && c.s === v.log.card.s) ? 'land' : ''); }).join('') : '<span style="opacity:.5">الأرض فاضية</span>') + '<span class="cnt">🂠 ' + v.deckLeft + '</span>' + (v.log ? '<span class="cnt" style="left:auto;right:8px">' + (v.log.mine ? 'انت' : 'الخصم') + ': ' + E.rname(v.log.card.r) + E.SUITS[v.log.card.s] + (v.log.basra ? ' ⭐ بصرة!' : v.log.took.length ? ' لمّ ' + v.log.took.length : '') + '</span>' : '') + '</div>';
+  var dealt = G.prevHandN != null && v.hand.length > G.prevHandN; G.prevHandN = v.hand.length; if (G.prevHandN === 4 && G.firstDeal == null) { G.firstDeal = 1; dealt = true; } var hand = '<div class="myHand' + (dealt ? ' dealt' : '') + '">' + v.hand.map(function (c, i) { var cap = v.options && v.options[i] && v.options[i].length; return '<div data-t="' + i + '">' + cardH(c, cap ? 'hl' : '') + '</div>'; }).join('') + '</div>';
   var me = '<div class="me ' + (v.myTurn ? 'turn' : '') + '"><div class="av chip" style="font-size:24px">' + avEmoji() + '</div><div class="pl"><b>' + esc(P.name || 'أنا') + '</b><small>أوراق مجمعة ' + v.myCaps + ' · بصرات ' + v.myBasra + (v.myTurn ? ' · دورك!' : '') + '</small></div><button class="btn sm sec" data-f="leave">خروج</button></div>';
   var eb = '<div class="emobar">' + EMOS.concat(packEmo).map(function (e) { return '<span data-e="' + e + '">' + e + '</span>'; }).join('') + '</div>';
-  app.innerHTML = '<div class="game">' + opp + oh + table + hand + eb + me + '</div>';
-  bind();
+  var rb = '<div class="rulebar">🏁 الماتش جولة واحدة وبيخلص لما الورق يخلص (باقي ' + v.deckLeft + ' في الكومة) · الفايز نقطه أكتر · نقط بصراتك: <b>' + v.myBonus + '</b> مقابل ' + v.oppBonus + ' · ورق معاك ' + v.myCaps + ' مقابل ' + v.oppCaps + '</div>';
+  app.innerHTML = '<div class="game">' + opp + oh + rb + table + hand + eb + me + '</div>';
+  bind(); if (dealt) snd('deal'); animateGame(v);
   document.querySelectorAll('[data-t]').forEach(function (d) { d.onclick = function () { KC.tapCard(+d.getAttribute('data-t')); }; });
   document.querySelectorAll('[data-e]').forEach(function (d) { d.onclick = function () { KC.emo(d.getAttribute('data-e')); }; });
   if (v.over && G.ended !== 'shown') { if (!G.result) endGame(G.oppLeft); G.ended = 'shown'; showResult(v); }
@@ -584,7 +601,7 @@ function endGame(oppLeft) {
   if (G.tour) tourAdvance(w);
   save();
 }
-function showResult(v) {
+function showResult(v) { snd(v.won === 1 ? 'win' : v.won === -1 ? 'lose' : 'tap');
   var r = G.result || {}, t = r.won === 1 ? '🎉 كسبت!' : r.won === 0 ? '🤝 تعادل' : '😔 خسرت';
   var sc = v.score, row = function (l, a, b) { return '<tr><td>' + l + '</td><td>' + a + '</td><td>' + b + '</td></tr>'; };
   var tbl = sc ? '<table class="lb"><tr><td></td><td>انت</td><td>الخصم</td></tr>' + row('أوراق', sc[0].count, sc[1].count) + row('بصرات', sc[0].basra, sc[1].basra) + row('أكتر أوراق', sc[0].cards, sc[1].cards) + row('سباتي', sc[0].clubs, sc[1].clubs) + row('أوراق خاصة', sc[0].special, sc[1].special) + row('<b>المجموع</b>', '<b>' + sc[0].total + '</b>', '<b>' + sc[1].total + '</b>') + '</table>' : '<div class="sub">' + (G.oppLeft ? 'الخصم خرج من اللعبة' : '') + '</div>';
@@ -723,9 +740,105 @@ KC.hilo = function () {
   start();
 };
 
+/* ---------- how to play + dictionary ---------- */
+function hc(r, s) { return cardH({ r: r, s: s }); }
+function hrow(a) { return '<div class="row" style="justify-content:center;gap:6px;margin:8px 0">' + a.join('') + '</div>'; }
+KC.how = function () {
+  var st = [
+    ['١) اللعبة دي إيه؟', 'كل واحد معاه ٤ ورقات في إيده. في ورق مكشوف على الترابيزة. هدفك تاخد أكبر عدد ورق ونقط.', ''],
+    ['٢) دورك', 'اختار ورقة من إيدك وارميها. لو ورقة منهم تقدر تاخد بيها، لازم تاخد (مينفعش تسيبها). لو مفيش، الورقة بتفضل على الترابيزة.', ''],
+    ['٣) تاخد ورقة زيها', 'ورقتك ٧ وعلى الترابيزة ٧؟ خدتها.', hrow([hc(7, 3), '<span style="align-self:center">=</span>', hc(7, 2)])],
+    ['٤) تاخد بالجمع', 'ورقتك ٩ وعلى الترابيزة ٤ و٥؟ ٤+٥=٩. خدتهم.', hrow([hc(9, 3), '<span style="align-self:center">=</span>', hc(4, 0), '<span style="align-self:center">+</span>', hc(5, 2)])],
+    ['٥) الولد والسبعة الديناري', 'الولد (J) بياخد كل الورق اللي على الترابيزة. السبعة الديناري (٧♦) كمان.', hrow([hc(11, 0), hc(7, 1)])],
+    ['٦) البنت والملك', 'البنت (Q) بتاخد بنت بس. الملك (K) ياخد ملك بس.', hrow([hc(12, 2), hc(13, 0)])],
+    ['٧) البصرة 🎉', 'لو أخدت كل ورق الترابيزة وسبتها فاضية، دي بصرة: ١٠ نقط. لو أخدتها بالولد: ٣٠ نقطة.', ''],
+    ['٨) النقط في الآخر', 'أكتر ورق: ٣٠. أكتر سباتي: ٧. عشرة الديناري: ٣. اتنين السباتي: ٢. كل آس: ١. وكل بصرة ليها نقطها.', ''],
+    ['٩) الماتش بيخلص امتى؟', 'الماتش جولة واحدة. كل واحد بياخد ٤ ورقات، ولما تخلص بيتوزع ٤ تانيين، لحد ما كل ورق الكومة (٥٢ ورقة) يخلص. وقتها الورق اللي فاضل على الترابيزة بياخده آخر واحد أخد. مفيش رقم نقط معين توصله: الماتش بيخلص بخلاص الورق.', ''], ['١٠) مين يكسب؟', 'بنجمع النقط: البصرات + أكتر ورق (٣٠) + أكتر سباتي (٧) + عشرة الديناري (٣) + اتنين السباتي (٢) + الآسات. اللي نقطه أكتر يكسب. لو اتساووا تعادل. بتاخد عملات ونقط خبرة.', '']
+  ];
+  var h = '<h3>إزاي ألعب؟</h3><div style="max-height:62vh;overflow:auto;text-align:right">';
+  st.forEach(function (x) { h += '<div class="card"><b>' + x[0] + '</b><div class="sub" style="text-align:right">' + x[1] + '</div>' + x[2] + '</div>'; });
+  h += '<div class="card"><b>💡 نصيحة</b><div class="sub" style="text-align:right">الورق اللي ينفع تاخده بيلمع. دوس عليه. لو مفيش، ارمي أصغر ورقة.</div></div></div>';
+  h += '<button class="btn sec" data-f="dict">📖 قاموس الكلمات</button><button class="btn" onclick="KC.closeModal()">فهمت</button>';
+  modal(h); bind();
+};
+KC.dict = function () {
+  var d = [['بصرة', 'تاخد كل ورق الترابيزة وتسيبها فاضية. ١٠ نقط.'], ['الولد (J)', 'أقوى ورقة. بياخد كل الورق.'], ['البنت (Q)', 'ورقة الملكة. بتاخد بنت زيها بس.'], ['الملك (K)', 'بياخد ملك زيه بس.'], ['آس (A)', 'الورقة رقم ١. تساوي نقطة.'], ['ديناري ♦', 'الورق الأحمر المعيّن.'], ['سباتي ♣', 'الورق الأسود (الشجرة). أكتر سباتي = ٧ نقط.'], ['شيت / لمّة', 'الورق اللي أخدته.'], ['الترابيزة', 'الورق المكشوف في النص.'], ['جولة', 'لما الورق كله يخلص ونعد النقط.'], ['عملات 🪙', 'فلوس اللعبة. تشتري بيها حاجات من المتجر.'], ['جواهر 💎', 'عملة نادرة.'], ['XP / مستوى', 'خبرتك. كل ما تلعب تزيد ومستواك يعلى.'], ['ظهر الكروت', 'شكل ضهر الورق. تتفتح بالمستوى أو بتشتريها.'], ['تصنيف (Elo)', 'رقم بيبيّن قوتك. بيزيد لما تكسب.']];
+  var h = '<h3>📖 قاموس الكلمات</h3><div style="max-height:62vh;overflow:auto;text-align:right">';
+  d.forEach(function (x) { h += '<div class="card"><b>' + x[0] + '</b><div class="sub" style="text-align:right">' + x[1] + '</div></div>'; });
+  h += '</div><button class="btn" onclick="KC.closeModal()">تمام</button>';
+  modal(h); bind();
+};
+/* ---------- sound + animation ---------- */
+var AC = null;
+function actx() { if (P.mute) return null; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
+function tone(f, t0, d, type, vol) { var a = actx(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, a.currentTime + t0); g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol || 0.2, a.currentTime + t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + d); o.connect(g); g.connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + d + 0.02); }
+function noise(t0, d, vol, hp) { var a = actx(); if (!a) return; var n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); var s = a.createBufferSource(); s.buffer = b; var f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 1500; var g = a.createGain(); g.gain.value = vol || 0.3; s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0); }
+function snd(k) {
+  if (P.mute) return;
+  if (k === 'place') { noise(0, 0.08, 0.5, 900); tone(140, 0, 0.09, 'sine', 0.35); }
+  else if (k === 'take') { noise(0, 0.22, 0.35, 2500); tone(520, 0.02, 0.1, 'triangle', 0.12); tone(700, 0.08, 0.1, 'triangle', 0.1); }
+  else if (k === 'deal') { for (var i = 0; i < 4; i++) noise(i * 0.09, 0.05, 0.3, 2000); }
+  else if (k === 'basra') { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.09, 0.25, 'square', 0.12); }); try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+  else if (k === 'win') { [523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.12, 0.3, 'triangle', 0.22); }); }
+  else if (k === 'lose') { [392, 330, 262].forEach(function (f, i) { tone(f, i * 0.2, 0.35, 'sawtooth', 0.1); }); }
+  else if (k === 'tap') { tone(800, 0, 0.04, 'sine', 0.08); }
+}
+KC.mute = function () { P.mute = !P.mute; save(); toast(P.mute ? 'الصوت اتقفل' : 'الصوت اتفتح'); if (!P.mute) snd('tap'); render(); };
+function flyCard(card, from, to, ms, ghost) {
+  var d = document.createElement('div'); d.className = 'fly'; d.innerHTML = cardH(card);
+  d.style.left = from.x + 'px'; d.style.top = from.y + 'px'; document.body.appendChild(d);
+  var dx = to.x - from.x, dy = to.y - from.y;
+  var an = d.animate([{ transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(' + (ghost ? 0.7 : 1.05) + ') rotate(' + (ghost ? 15 : (Math.random() * 12 - 6)) + 'deg)', opacity: ghost ? 0 : 1 }], { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  an.onfinish = function () { d.remove(); };
+}
+function animateGame(v) {
+  var key = v.log ? (v.log.card.r + '.' + v.log.card.s + ':' + v.deckLeft + ':' + v.myCaps + ':' + v.oppCaps + ':' + v.table.length + ':' + v.hand.length) : '';
+  var first = G.lastKey == null; G.lastKey = key;
+  if (key === (G.prevKey || '') ) return; G.prevKey = key;
+  var felt = $('#felt'); if (!felt || first || !v.log) return;
+  var fr = felt.getBoundingClientRect(), mid = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 };
+  var from;
+  if (v.log.mine && G.fromRect) from = { x: G.fromRect.left + G.fromRect.width / 2, y: G.fromRect.top + G.fromRect.height / 2 };
+  else if (v.log.mine) from = { x: mid.x, y: window.innerHeight - 60 };
+  else { var oh = document.querySelector('.oppHand'); var r = oh ? oh.getBoundingClientRect() : { left: mid.x, top: 40, width: 0, height: 40 }; from = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  G.fromRect = null;
+  flyCard(v.log.card, from, mid, 330);
+  setTimeout(function () { snd('place'); }, 280);
+  if (v.log.took && v.log.took.length) {
+    var dest = { x: mid.x, y: v.log.mine ? window.innerHeight + 40 : -60 };
+    setTimeout(function () { snd('take'); (v.log.took || []).concat([v.log.card]).forEach(function (c, i) { setTimeout(function () { flyCard(c, { x: mid.x + (i - 1) * 14, y: mid.y }, dest, 450, true); }, i * 50); }); }, 340);
+    if (v.log.basra) setTimeout(function () { snd('basra'); var b = document.createElement('div'); b.className = 'basraFx'; b.textContent = v.log.basra === 2 ? '🎉 بصرة بالولد! +' + v.rules.jBasraPts : '🎉 بصرة! +' + v.rules.basraPts; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 1600); }, 500);
+  }
+}
+/* ---------- owner-only private backs (stored in Firestore, readable by owner only) ---------- */
+function addPrivShop(items) {
+  (items || []).forEach(function (x) { if (!CFG.shop.some(function (y) { return y.id === x.id; })) CFG.shop.push({ id: x.id, t: 'back', n: x.n, p: 0, c: 'coins', img: x.img, priv: 1 }); });
+}
+function loadPrivate() {
+  if (!isOwner() || !cloud.db) return;
+  cloud.db.collection('kc_private').doc('backs').get().then(function (s) { if (s.exists) { addPrivShop(s.data().items); render(); } }).catch(function () {});
+}
+function privUploadUI() {
+  var box = $('#modalBox'); if (!box || $('#pvUp')) return;
+  var d = document.createElement('div'); d.className = 'card';
+  d.innerHTML = '<b>🔒 ظهر خاص (ليك انت بس)</b><div class="sub" style="text-align:right">الصورة بتتخزن في حسابك على Firestore ومحدش غيرك يشوفها. بتظهر في المتجر عندك مجانا.</div><input type="text" id="pvName" placeholder="اسم الظهر" maxlength="30"><input type="file" accept="image/*" id="pvUp">';
+  box.appendChild(d);
+  $('#pvUp').onchange = function () {
+    var file = this.files[0]; if (!file) return; var name = ($('#pvName').value || 'ظهر خاص').trim();
+    var img = new Image(); img.onload = function () {
+      var c = document.createElement('canvas'); c.width = 160; c.height = 224; var x = c.getContext('2d'); var r = Math.max(160 / img.width, 224 / img.height), w = img.width * r, h = img.height * r; x.drawImage(img, (160 - w) / 2, (224 - h) / 2, w, h);
+      var it = { id: 'pv_' + Date.now(), n: name, img: c.toDataURL('image/jpeg', 0.82) };
+      var ref = cloud.db.collection('kc_private').doc('backs');
+      ref.get().then(function (s) { var items = (s.exists && s.data().items) || []; items.push(it); return ref.set({ items: items }); })
+        .then(function () { addPrivShop([it]); toast('اتحفظ خاص ليك ✅'); render(); })
+        .catch(function () { toast('رفض الحفظ: لازم قاعدة kc_private تتنشر'); });
+    }; img.src = URL.createObjectURL(file);
+  };
+}
 /* ---------- admin ---------- */
 KC.admin = function () {
   if (!isOwner()) return;
+  setTimeout(privUploadUI, 50);
   modal('<h3>🛠️ لوحة المدير</h3><div id="ast" class="sub">جاري التحميل...</div><label>إعدادات الاقتصاد والمتجر (JSON)</label><textarea id="acfg" rows="10" style="font-size:11px;direction:ltr"></textarea><button class="btn" id="aSv">حفظ الإعدادات للكل</button><label>منح عملات للاعب (اسم المستخدم / كمية / نوع)</label><input id="gU" placeholder="اسم المستخدم"><input id="gN" type="number" placeholder="الكمية"><select id="gC"><option value="coins">عملات</option><option value="gems">جواهر</option></select><button class="btn sec" id="aGr">منح</button><button class="btn sec" onclick="KC.closeModal()">إغلاق</button>');
   var o = { rewards: CFG.rewards, backUnlockLevel: CFG.backUnlockLevel, adReward: CFG.adReward, adDaily: CFG.adDaily, adLink: CFG.adLink, adScript: CFG.adScript, news: CFG.news, rules: CFG.rules, tournament: CFG.tournament, shop: CFG.shop.filter(function (x) { return !(x.img && x.img.indexOf('data:') === 0); }), challenges: CFG.challenges };
   $('#acfg').value = JSON.stringify(o, null, 1);
