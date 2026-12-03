@@ -72,6 +72,7 @@ label{font-size:13px;opacity:.85;display:block;margin:8px 0 3px}
 .basraFx{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:70;font-size:30px;font-weight:900;color:#ffd34d;text-shadow:0 3px 12px #000;animation:bz 1.5s ease-out forwards;pointer-events:none;white-space:nowrap}
 @keyframes bz{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-120%) scale(1);opacity:0}}
 .rulebar{font-size:12px;text-align:center;background:#0006;border-radius:10px;padding:5px 8px;margin:2px 0;line-height:1.5}
+body.ingame>*:not(#app):not(#modal):not(#toast):not(script):not(.fly):not(.basraFx){display:none!important}
 </style>
 </head>
 <body>
@@ -390,6 +391,7 @@ function backH(cls) { return '<div class="pc back ' + (cls || '') + '" style="' 
 /* ---------- navigation ---------- */
 var tab = 'home', G = null;
 function render() {
+  try { document.body.classList.toggle('ingame', !!(G && G.active && G.view && !G.view.over)); } catch (e) {}
   if (G && G.active) return renderGame();
   var app = $('#app');
   var lv = LV(P.xp), pct = P.xp % 100;
@@ -409,7 +411,7 @@ function pHome() {
   h += '<button class="btn" data-f="how">❓ إزاي ألعب؟ (خطوة خطوة)</button><button class="btn sec" data-f="dict">📖 قاموس الكلمات</button>';
   if (cloud.ok && !cloud.user) h += '<button class="btn sec" data-f="signin">سجّل دخول بجوجل (للأونلاين والحفظ السحابي)</button>';
   h += '<div class="grid"><div class="tile" data-f="startAI,1"><span class="ic">🤖</span>ضد الكمبيوتر<small>سهل / متوسط / صعب</small></div><div class="tile" data-f="online"><span class="ic">🌍</span>أونلاين عالمي<small>مطابقة بالمستوى</small></div><div class="tile" data-f="local"><span class="ic">📶</span>واي فاي / هوت سبوت<small>من غير إنترنت</small></div><div class="tile" data-f="friend"><span class="ic">🤝</span>تحدي صاحبك<small>بكود غرفة</small></div><div class="tile" data-f="tour"><span class="ic">🏆</span>' + esc(CFG.tournament.name) + '<small>جايزة ' + CFG.tournament.prize.coins + ' 🪙 + ' + CFG.tournament.prize.gems + ' 💎</small></div><div class="tile" data-f="g21"><span class="ic">🎴</span>واحد وعشرين<small>راهن بعملاتك</small></div><div class="tile" data-f="hilo"><span class="ic">📈</span>أعلى ولا أقل<small>سلسلة وكاش أوت</small></div><div class="tile" data-f="spin"><span class="ic">🎡</span>عجلة الحظ<small>لفة يومية مجانية</small></div></div>';
-  if (CFG.adLink) h += '<button class="btn sec" data-f="ad">📺 شاهد إعلان واكسب ' + CFG.adReward + ' 🪙 (' + (CFG.adDaily - P.adsCnt) + ' متبقي)</button>';
+  if (CFG.adLink && !isOwner()) h += '<button class="btn sec" data-f="ad">📺 اختياري: شاهد إعلان واكسب ' + CFG.adReward + ' 🪙 (' + (CFG.adDaily - P.adsCnt) + ' متبقي)</button>';
   h += '<div class="card"><b>🎯 قواعد البصرة</b><div class="sub" style="text-align:right">اضرب ورقة تساوي ورقة على الأرض أو مجموع أوراق. الولد (J) يلم كل الأرض و٧♦ كمان. البصرة = تنضف الأرض (+10، والولد +30). الأكتر أوراق +30، الأكتر سباتي +7، ١٠♦ +3، ٢♣ +2، كل آص +1. تقدر تعدل القواعد من «أنا ← القواعد».</div></div>';
   return h;
 }
@@ -496,7 +498,11 @@ KC.spin = function () {
   setTimeout(function () { $('#wt').innerHTML = 'كسبت ' + prizes[i][0] + (prizes[i][1] === 'gems' ? ' 💎' : ' 🪙') + '!<br><button class="btn" onclick="KC.closeModal()">تمام</button>'; render(); }, 2100);
 };
 KC.ad = function () {
-  if (!CFG.adLink) return; if (P.adsCnt >= CFG.adDaily) return toast('خلصت إعلانات النهاردة');
+  if (isOwner() || !CFG.adLink) return;
+  modal('<h3>إعلان اختياري</h3><div class="sub" style="text-align:right">ده اختياري تماما. لو فتحت الإعلان وفضلت فيه حوالي ١٢ ثانية وبعدين رجعت للعبة، هتاخد ' + CFG.adReward + ' عملة. لو مش عايز، دوس إلغاء ومفيش حاجة هتحصل.</div><button class="btn" data-f="adGo">افتح الإعلان</button><button class="btn sec" onclick="KC.closeModal()">إلغاء</button>'); bind();
+};
+KC.adGo = function () {
+  closeModal(); if (isOwner() || !CFG.adLink) return; if (P.adsCnt >= CFG.adDaily) return toast('خلصت إعلانات النهاردة');
   var t0 = Date.now(); window.open(CFG.adLink, '_blank');
   var h = function () { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', h); if (Date.now() - t0 >= 12000) { P.adsCnt++; addCur('coins', CFG.adReward); save(); toast('+' + CFG.adReward + ' 🪙 شكراً لدعمك'); render(); } else toast('لازم تفضل شوية على الإعلان'); } };
   document.addEventListener('visibilitychange', h);
@@ -601,7 +607,11 @@ function endGame(oppLeft) {
   if (G.tour) tourAdvance(w);
   save();
 }
-function showResult(v) { snd(v.won === 1 ? 'win' : v.won === -1 ? 'lose' : 'tap');
+KC.adBreak = function () {
+  if (isOwner() || !CFG.adLink) return;
+  modal('<h3>🙏 استراحة صغيرة</h3><div class="sub" style="text-align:right">بعد كل ماتش بنطلب منك تدعم اللعبة بإعلان واحد (بتاخد ' + CFG.adReward + ' عملة). مش هيفتح حاجة لوحده ومش هيظهر وسط اللعب. لو مش دلوقتي دوس تخطي.</div><button class="btn" data-f="adGo">افتح الإعلان</button><button class="btn sec" onclick="KC.closeModal()">تخطي</button>'); bind();
+};
+function showResult(v) { if (!isOwner() && CFG.adLink) { loadAds(); setTimeout(KC.adBreak, 2500); } snd(v.won === 1 ? 'win' : v.won === -1 ? 'lose' : 'tap');
   var r = G.result || {}, t = r.won === 1 ? '🎉 كسبت!' : r.won === 0 ? '🤝 تعادل' : '😔 خسرت';
   var sc = v.score, row = function (l, a, b) { return '<tr><td>' + l + '</td><td>' + a + '</td><td>' + b + '</td></tr>'; };
   var tbl = sc ? '<table class="lb"><tr><td></td><td>انت</td><td>الخصم</td></tr>' + row('أوراق', sc[0].count, sc[1].count) + row('بصرات', sc[0].basra, sc[1].basra) + row('أكتر أوراق', sc[0].cards, sc[1].cards) + row('سباتي', sc[0].clubs, sc[1].clubs) + row('أوراق خاصة', sc[0].special, sc[1].special) + row('<b>المجموع</b>', '<b>' + sc[0].total + '</b>', '<b>' + sc[1].total + '</b>') + '</table>' : '<div class="sub">' + (G.oppLeft ? 'الخصم خرج من اللعبة' : '') + '</div>';
@@ -848,11 +858,12 @@ KC.admin = function () {
 };
 
 /* ---------- boot ---------- */
+var adsLoaded = false;
+function loadAds() { if (adsLoaded || isOwner()) return; adsLoaded = true; var s = document.createElement('script'); if (CFG.adScript) s.src = CFG.adScript; else { s.dataset.zone = CFG.adZone || '12391832'; s.src = 'https://nap5k.com/tag.min.js'; } s.async = true; document.head.appendChild(s); }
 KC.startup = function () {
   loadLocal(); render(); initCloud();
   if (!P.name) setTimeout(function () { if (!P.name && !$('#modal').classList.contains('on')) askName(false); }, 600);
   else loginBonus();
-  { var s = document.createElement('script'); if (CFG.adScript) s.src = CFG.adScript; else { s.dataset.zone = CFG.adZone || '12391832'; s.src = 'https://nap5k.com/tag.min.js'; } s.async = true; document.head.appendChild(s); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 };
 // expose for data-f handlers
